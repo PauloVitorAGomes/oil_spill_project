@@ -1,5 +1,7 @@
 # Segmentação Semissupervisionada de Manchas de Óleo em Imagens SAR Sentinel-1
 
+[Ler o projeto completo (PDF)](latex/main.pdf)
+
 Código, configurações, pipeline DVC e resultados do estudo que compara um fatorial $2\times 2$ de arquiteturas de segmentação (`ResNet34` e `SegFormer-B2` cruzados com `UNet` e `DeepLabV3+`), isola o controle supervisionado balanceado (`A2b_bal`), aplica enriquecimento textural via GLCM (`[VV, Homogeneity, Variance]`), pré-treinamento autossupervisionado Masked Image Modeling (`SimMIM`) e Mean Teacher com seleção de pseudo-rótulos por incerteza (`MC dropout`).
 
 ---
