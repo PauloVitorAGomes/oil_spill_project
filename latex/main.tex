@@ -141,6 +141,8 @@ O decaimento $\alpha$ controla um compromisso crítico em $N=1.800$ passos: a ja
 
 Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e amostragem balanceada (50\%), avaliamos seis configurações: (1) \textbf{ResNet34 (sup.)}, \textit{baseline} convolucional com \texttt{[VH, VV]} e ImageNet; (2) \textbf{Mean Teacher}, SegFormer-B2 com \texttt{[VH, VV]}, ImageNet e \textit{EMA média}, testando o ganho semissupervisionado bruto; (3) \textbf{SegFormer-B2 (sup.)}, controle puramente supervisionado de mesma arquitetura, separando o ganho arquitetural do efeito do Mean Teacher; (4) \textbf{SegFormer-B2 + GLCM}, substituindo \texttt{[VH, VV]} por \texttt{[VV, Homogeneity, Variance]} para isolar o efeito dos descritores texturais; (5) \textbf{SegFormer-B2 + SimMIM}, inicializando com \texttt{segformer\_b2\_mim.pth} sobre a entrada GLCM para isolar o efeito do pré-treino autossupervisionado; e (6) \textbf{Mean Teacher + SimMIM}, combinando Mean Teacher com \textit{EMA média}, entrada GLCM e pré-treino SimMIM para verificar se a adaptação ao domínio SAR estabiliza os pseudo-rótulos.
 
+Como referência não neural sobre a banda $\sigma^0_{VV}$ (em $[-45; 10]$~dB), incluímos o método de \textbf{Otsu} por cena (não supervisionado, zero rótulos), avaliado em versão bruta e com suavização gaussiana ($\sigma=1{,}5$) seguida de remoção de componentes conexos menores que um limiar de área. Adicionalmente, calibramos exclusivamente nas 120 cenas de treino duas referências clássicas supervisionadas: um limiar global fixo ($\sigma^0_{VV} < t$, varrendo $t \in [-35; -10]$~dB) e um limiar adaptativo local em janela de $101\times101$ pixels ($\sigma^0_{VV} < \mu_{\text{loc}} - k\sigma_{\text{loc}}$), ambos com e sem limpeza morfológica.
+
 \section{Experiments}
 \label{sec:exp}
 
@@ -205,10 +207,10 @@ Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e
   \end{minipage}
 \end{table}
 
-\textbf{Consolidado dos modelos balanceados e análise pareada.} As Tabelas~\ref{tab:consolidado} e~\ref{tab:pareado} e as Figuras~\ref{fig:protocolos_seeds}--\ref{fig:qualitativo} resumem os seis modelos sob amostragem balanceada em três \textit{seeds}. O controle SegFormer-B2 (sup.) obtém o maior IoU médio global ($0{,}6716 \pm 0{,}0287$; \textit{seeds} 0,6925, 0,6389 e 0,6834), superando ResNet34 (sup.) em $+$0,0886 ($p_{\text{boot}} < 0{,}0001$, $p_{\text{seed}} = 0{,}0391$) e Mean Teacher (ImageNet) em $+$0,0212 ($p_{\text{boot}} = 0{,}0162$, 22/30 cenas). A entrada GLCM em SegFormer-B2 + GLCM reduz o desvio entre \textit{seeds} para 0,0080 e eleva cenas densas para 0,6940, mas recua em cenas esparsas (0,5845). O pré-treino SimMIM no Mean Teacher (Mean Teacher + SimMIM) elimina as explosões de $\mathcal{L}_{\text{pl}}$ (máximo 0,0898 vs.\ 1,3388 no Mean Teacher com ImageNet), comprime o desvio para 0,0142, supera SegFormer-B2 + SimMIM em $+$0,0157 ($p_{\text{boot}} = 0{,}0442$) e ResNet34 (sup.) em $+$0,0839 ($p_{\text{seed}} = 0{,}0305$), liderando em manchas densas (0,6984).
+\textbf{Consolidado dos modelos balanceados e análise pareada.} As Tabelas~\ref{tab:consolidado} e~\ref{tab:pareado} e as Figuras~\ref{fig:protocolos_seeds}--\ref{fig:otsu} resumem os seis modelos sob amostragem balanceada em três \textit{seeds} frente aos \textit{baselines} clássicos em $\sigma^0_{VV}$. O Otsu não supervisionado atinge IoU médio de 0,2769 na forma bruta (0,1438 em cenas esparsas; 0,3253 em densas; Figura~\ref{fig:otsu}) e sobe para 0,4652 com limpeza morfológica ($\sigma=1{,}5$, objetos $\ge 2.500$ px). Entre as referências calibradas no treino, o limiar global com limpeza ($t=-25{,}0$~dB, área $\ge 512$ px) alcançou a melhor média no treino (0,4859) e atingiu 0,4375 na validação (0,3491 bruto com $t=-26{,}0$~dB), enquanto o limiar adaptativo local obteve 0,0673 bruto e 0,3481 com limpeza ($k=0{,}50$). O controle SegFormer-B2 (sup.) obtém o maior IoU médio global ($0{,}6716 \pm 0{,}0287$; \textit{seeds} 0,6925, 0,6389 e 0,6834), superando o Otsu bruto em $+$0,3947 ($28/30$ cenas), o Otsu com limpeza em $+$0,2064, o limiar global calibrado em $+$0,2341 (todos $p_{\text{boot}} < 0{,}0001$), a ResNet34 (sup.) em $+$0,0886 ($p_{\text{boot}} < 0{,}0001$, $p_{\text{seed}} = 0{,}0391$) e o Mean Teacher (ImageNet) em $+$0,0212 ($p_{\text{boot}} = 0{,}0162$, 22/30 cenas). A entrada GLCM em SegFormer-B2 + GLCM reduz o desvio entre \textit{seeds} para 0,0080 e eleva cenas densas para 0,6940, mas recua em cenas esparsas (0,5845). O pré-treino SimMIM no Mean Teacher (Mean Teacher + SimMIM) elimina as explosões de $\mathcal{L}_{\text{pl}}$ (máximo 0,0898 vs.\ 1,3388 no Mean Teacher com ImageNet), comprime o desvio para 0,0142, supera SegFormer-B2 + SimMIM em $+$0,0157 ($p_{\text{boot}} = 0{,}0442$) e ResNet34 (sup.) em $+$0,0839 ($p_{\text{seed}} = 0{,}0305$), liderando em manchas densas (0,6984).
 
 \begin{table}[t]
-  \caption{Desempenho médio ($\pm 1\sigma$ em 3 \textit{seeds}: 42, 2026, 7777) para os seis modelos com decodificador DeepLabV3+ e amostragem balanceada (50\%), estratificado por cobertura de óleo (esparsas $\le 2{,}6\%$, $n=8$; densas $> 2{,}6\%$, $n=22$), e pico da perda de pseudo-rótulo ($\max \mathcal{L}_{\text{pl}}$).}
+  \caption{Desempenho médio ($\pm 1\sigma$ em 3 \textit{seeds}: 42, 2026, 7777) para os seis modelos com decodificador DeepLabV3+ e amostragem balanceada (50\%) frente aos \textit{baselines} clássicos em $\sigma^0_{VV}$, estratificado por cobertura de óleo (esparsas $\le 2{,}6\%$, $n=8$; densas $> 2{,}6\%$, $n=22$), e pico da perda de pseudo-rótulo ($\max \mathcal{L}_{\text{pl}}$).}
   \label{tab:consolidado}
   \centering
   \scriptsize
@@ -216,6 +218,10 @@ Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e
   \begin{tabular}{llccccc}
     \toprule
     Modelo & Entrada / Inic. & \textit{Patch} central & Cena inteira & Esparsas & Densas & $\max \mathcal{L}_{\text{pl}}$ \\
+    \midrule
+    Otsu clássico (bruto, 0 rótulos) & \texttt{[VV]} / --- & --- & 0,2769 & 0,1438 & 0,3253 & --- \\
+    Otsu clássico + limpeza          & \texttt{[VV]} / $\sigma=1{,}5$, $\ge 2.500$ px & --- & 0,4652 & 0,3064 & 0,5230 & --- \\
+    Limiar global + limpeza (treino) & \texttt{[VV]} / $t=-25$~dB, $\ge 512$ px & --- & 0,4375 & 0,5151 & 0,4093 & --- \\
     \midrule
     ResNet34 (sup.)       & \texttt{[VH, VV]} / ImageNet & $0{,}5914 \pm 0{,}0743$ & $0{,}5830 \pm 0{,}0420$ & 0,6245 & 0,5679 & --- \\
     Mean Teacher          & \texttt{[VH, VV]} / ImageNet & $0{,}7767 \pm 0{,}0122$ & $0{,}6505 \pm 0{,}0725$ & 0,5794 & 0,6763 & 1,3388 \\
@@ -248,6 +254,16 @@ Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e
     Mean Teacher + SimMIM vs.\ ResNet34 (sup.) & $+$0,0839 & [$+$0,0272; $+$0,1430] & 0,0034 & $+$2,781 & 23/30 & 0,0305 \\
     Mean Teacher + SimMIM vs.\ Mean Teacher   & $+$0,0165 & [$-$0,0066; $+$0,0387] & 0,1592 & $+$1,414 & 20/30 & 0,7193 \\
     Mean Teacher + SimMIM vs.\ SegFormer-B2 (sup.) & $-$0,0047 & [$-$0,0325; $+$0,0225] & 0,7338 & $-$0,332 & 13/30 & 0,8110 \\
+    \midrule
+    ResNet34 (sup.) vs.\ Otsu (bruto)         & $+$0,3060 & [$+$0,2081; $+$0,4026] & $<$0,0001 & $+$6,028 & 24/30 & --- \\
+    ResNet34 (sup.) vs.\ Otsu + limpeza       & $+$0,1178 & [$+$0,0120; $+$0,2175] & 0,0260    & $+$2,204 & 19/30 & --- \\
+    ResNet34 (sup.) vs.\ Limiar global + limpeza & $+$0,1455 & [$+$0,0567; $+$0,2339] & 0,0008 & $+$3,185 & 21/30 & --- \\
+    SegFormer-B2 (sup.) vs.\ Otsu (bruto)     & $+$0,3947 & [$+$0,2962; $+$0,4943] & $<$0,0001 & $+$7,681 & 28/30 & --- \\
+    SegFormer-B2 (sup.) vs.\ Otsu + limpeza   & $+$0,2064 & [$+$0,1084; $+$0,3046] & $<$0,0001 & $+$4,008 & 21/30 & --- \\
+    SegFormer-B2 (sup.) vs.\ Limiar global + limpeza & $+$0,2341 & [$+$0,1366; $+$0,3316] & $<$0,0001 & $+$4,647 & 23/30 & --- \\
+    Mean Teacher + SimMIM vs.\ Otsu (bruto)   & $+$0,3900 & [$+$0,3008; $+$0,4824] & $<$0,0001 & $+$8,190 & 28/30 & --- \\
+    Mean Teacher + SimMIM vs.\ Otsu + limpeza & $+$0,2017 & [$+$0,1109; $+$0,2925] & $<$0,0001 & $+$4,237 & 23/30 & --- \\
+    Mean Teacher + SimMIM vs.\ Limiar global + limpeza & $+$0,2294 & [$+$0,1132; $+$0,3440] & 0,0002 & $+$3,824 & 21/30 & --- \\
     \bottomrule
   \end{tabular}%
   }
@@ -403,6 +419,13 @@ Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e
   \label{fig:qualitativo}
 \end{figure}
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Figuras/fig_otsu_baseline.png}
+  \caption{Comportamento do \textit{baseline} clássico de Otsu (0 rótulos) na cena \texttt{00800.tif}: como a distribuição de $\sigma^0_{VV}$ é essencialmente unimodal ($\approx 96\%$ oceano), o corte ótimo ($-19{,}55$~dB) divide o próprio fundo marinho (IoU $= 0{,}081$).}
+  \label{fig:otsu}
+\end{figure}
+
 \FloatBarrier
 \section{Discussion}
 \label{sec:discussion}
@@ -412,6 +435,8 @@ Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e
 \textbf{Estabilização via SimMIM.} No Mean Teacher com ImageNet, filtros treinados em imagens RGB naturais reagem de forma errática ao \textit{speckle} SAR; como a \textit{EMA} incorpora esses pesos ao professor, predições incorretas passam o filtro de incerteza e amplificam o erro num ciclo de \textit{confirmation bias}. Isso produziu quatro explosões na perda de pseudo-rótulo nas \textit{seeds} 2026 (época 3: $\mathcal{L}_{\text{pl}} = 0{,}3590$) e 7777 (épocas 5, 12 e 13: pico $\mathcal{L}_{\text{pl}} = 1{,}3388$, perda total 1,8006). O pré-treino SimMIM rompe esse ciclo antes que o primeiro pseudo-rótulo seja gerado, pois a reconstrução de blocos mascarados em 1.170 cenas SAR ensina invariância ao \textit{speckle} e continuidade espacial das manchas. Com \texttt{segformer\_b2\_mim.pth}, todas as execuções de Mean Teacher + SimMIM zeraram as explosões ($\max \mathcal{L}_{\text{pl}} = 0{,}0898$, redução de $14{,}9\times$), a \textit{seed} 2026 subiu de 0,5673 para 0,6541, o desvio entre \textit{seeds} caiu $5{,}1\times$ (para 0,0142), a razão desvio/ganho recuou de 1,07 para 0,17 e o teste independente por \textit{seed} atingiu significância ($t = 3{,}281$, $p = 0{,}0305$).
 
 \textbf{Trade-off físico do GLCM.} Substituir \texttt{[VH, VV]} por \texttt{[VV, Homogeneity, Variance]} reduziu o desvio entre \textit{seeds} em $3{,}6\times$ (0,0080), reduziu a taxa de falsos positivos nas 22 cenas $> 2{,}6\%$ de 1,27\% (SegFormer-B2 (sup.)) para 1,02\% (SegFormer-B2 + GLCM) e 0,87\% (Mean Teacher + SimMIM), e recuperou a cena 24 (\texttt{01184.tif}, 2,6\%) de 0,7180 para 0,8157 (Figura~\ref{fig:qualitativo}). Fisicamente, manchas maiores têm interior suficientemente extenso para que a homogeneidade $9\times9$ separe óleo de mar agitado e a variância delimite as bordas. Contudo, nas sete cenas mais esparsas ($\le 2{,}6\%$, como \texttt{00019.tif}), manchas estreitas perdem nitidez na suavização $9\times9$ e, sem a banda polarimétrica cruzada \texttt{VH} para desambiguar vento fraco de óleo fino, a taxa de falsos positivos subiu de 1,68\% para 2,68\%, reduzindo o IoU nesse estrato de 0,6250 para 0,5521.
+
+\textbf{Por que a limiarização clássica falha no SAR.} Como o óleo cobre medianamente apenas 3,52\% das cenas, o histograma de $\sigma^0_{VV}$ é unimodal e dominado pelo oceano; ao maximizar a variância entre classes, o Otsu corta próximo ao pico marinho (Figura~\ref{fig:otsu}), gerando falso positivo em massa (IoU 0,2769; 0,4652 após remoção de \textit{speckle} e pequenos objetos). Mesmo calibrando um limiar global no treino (0,4375), variações de vento e ângulo de incidência entre cenas impedem que um corte radiométrico fixo alcance a coerência morfológica e contextual capturada pelas redes segmentadoras ($+0{,}20$ a $+0{,}23$ de IoU).
 
 \textbf{Armadilhas de avaliação e \textit{pipeline}.} A avaliação por \textit{patch} central inverteu a ordenação do fatorial inicial e ocultou um salto de $6\times$ no desvio do Mean Teacher com ImageNet (0,0122 no recorte vs.\ 0,0725 na cena inteira). A correção da amostragem de \textit{patches} rendeu $+$20,2\% relativo na ResNet34 (sup.), superando o efeito isolado do método semissupervisionado. Adicionalmente, a \textit{EMA} operou apenas em janela intermediária (2 a 5 épocas na \textit{EMA média}); janelas curtas ou longas falharam. A Tabela~\ref{tab:reversoes} resume seis hipóteses refutadas por nossa auditoria empírica ao longo da investigação.
 
