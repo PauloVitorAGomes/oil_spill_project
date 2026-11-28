@@ -28,17 +28,16 @@
 
 \pgfplotsset{
   compacto/.style={
-    width=0.92\linewidth, height=4.4cm,
-    ybar, bar width=10pt, enlarge x limits=0.22,
-    ylabel={IoU da classe óleo}, ymajorgrids, grid style={gray!22},
-    tick label style={font=\scriptsize},
+    width=0.96\linewidth, height=4.0cm,
+    ymajorgrids, grid style={gray!22},
+    tick label style={font=\scriptsize, /pgf/number format/use comma},
     label style={font=\scriptsize},
-    legend style={font=\scriptsize, at={(0.5,-0.30)}, anchor=north, legend columns=-1},
+    legend style={font=\scriptsize, at={(0.5,-0.28)}, anchor=north, legend columns=-1},
     title style={font=\scriptsize\bfseries},
   }
 }
 
-\title{Segmentação Semissupervisionada de Manchas de Óleo em Imagens SAR Sentinel-1: Efeito do Pipeline de Dados e do Protocolo de Avaliação}
+\title{Segmentação Semissupervisionada de Manchas de Óleo em Imagens SAR Sentinel-1: Pipeline de Dados, Protocolo de Avaliação e Estabilização via SimMIM}
 
 \author{%
   Paulo Vitor do Amaral Gomes \\
@@ -55,290 +54,382 @@
 \maketitle
 
 \begin{abstract}
-A anotação manual de manchas de óleo em imagens Radares de Abertura Sintética (SAR) é subjetiva e custosa, motivando o uso de aprendizado semissupervisionado. Este trabalho compara um fatorial $2\times2$ de arquiteturas supervisionadas (ResNet34 e SegFormer-B2 com UNet e DeepLabV3+) e avalia o método Mean Teacher com seleção de pseudo-rótulos por incerteza (MC dropout) sobre SegFormer-B2 + DeepLabV3+. A substituição de patches centrais fixos (60\% vazios) por amostragem aleatória balanceada elevou o IoU do melhor baseline supervisionado (ResNet34 + DeepLabV3+) de 0,4850 para 0,5830 em cena completa. Em avaliação pareada de 30 cenas com três seeds por método, o modelo semissupervisionado obteve ganho médio de 0,0675 de IoU (IC 95\% $[+0{,}0160; +0{,}1227]$, $p = 0{,}0090$, vencendo 20/30 cenas), mas apresentou desvio entre seeds de 0,0725, inviabilizando sua implantação direta. Conclui-se que a métrica de patch central distorce tanto o desempenho quanto a estabilidade em cena inteira, recomendando-se o modelo supervisionado balanceado para uso operacional.
+A anotação manual de manchas de óleo em imagens de Radar de Abertura Sintética (SAR) é subjetiva e custosa, motivando abordagens semissupervisionadas e autossupervisionadas. Conduzimos uma investigação experimental em cinco etapas sobre imagens Sentinel-1 (IPICYT Part~I, 150 cenas rotuladas e 1.050 \textit{patches} não rotulados), partindo de um fatorial $2\times2$ supervisionado (ResNet34 e SegFormer-B2 com UNet e DeepLabV3+) até o Mean Teacher com filtro de incerteza (\textit{MC dropout}) e pré-treino SimMIM. Ao substituirmos \textit{patches} centrais fixos (60\% vazios no treino) por amostragem aleatória balanceada, o IoU em cena inteira ($2048\times2048$) subiu de 0,4850 para $0{,}5830 \pm 0{,}0420$ na ResNet34 + DeepLabV3+ (aqui denotada \textit{ResNet34 (sup.)}) e de 0,3976 para $0{,}6716 \pm 0{,}0287$ no SegFormer-B2 + DeepLabV3+ (\textit{SegFormer-B2 (sup.)}). O Mean Teacher inicializado no ImageNet atingiu $0{,}6505 \pm 0{,}0725$, mas a comparação contra o controle supervisionado de mesma arquitetura revelou que o ganho sobre a ResNet34 era arquitetural e que explosões na perda de pseudo-rótulo ($\max \mathcal{L}_{\text{pl}} = 1{,}3388$) causavam perda líquida de $-0{,}0212$ ($p = 0{,}0162$) e desvio de 0,0725 entre \textit{seeds}. A introdução de descritores texturais GLCM (\texttt{[VV, Homogeneity, Variance]}) reduziu a dispersão supervisionada em $3{,}6\times$ (0,0080), e o pré-treino SimMIM sobre 1.170 cenas sem rótulo (Mean Teacher + SimMIM, $0{,}6669 \pm 0{,}0142$) zerou as explosões de perda ($\max \mathcal{L}_{\text{pl}} = 0{,}0898$), reduziu o desvio entre \textit{seeds} em $5{,}1\times$, restaurou ganho líquido positivo ($+0{,}0157$, $p = 0{,}0442$) e liderou em manchas densas (0,6984), com reprodutibilidade estatística entre \textit{seeds} ($p = 0{,}0305$). Recomendamos SegFormer-B2 (sup.) para uso operacional geral e Mean Teacher + SimMIM para manchas estruturadas ($>2{,}6\%$) sob alta exigência de estabilidade.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-O monitoramento de ecossistemas costeiros por imagens de Radar de Abertura Sintética (SAR) é essencial para a resposta rápida a derramamentos de óleo, pois opera independentemente de nuvens e iluminação. O treinamento de redes profundas para segmentação semântica desses eventos, porém, esbarra em um gargalo: a anotação humana em imagens de radar é subjetiva, ambígua e custosa, produzindo bases com rótulos ruidosos (\textit{noisy labels}). Além disso, modelos puramente supervisionados tendem a memorizar vieses regionais, degradando sob novos contextos geográficos (\textit{domain shift}).
+O monitoramento de ecossistemas costeiros por imagens de Radar de Abertura Sintética (SAR) é fundamental para a resposta rápida a derramamentos de óleo, pois o sensor ativo independe de cobertura de nuvens e iluminação solar. Fisicamente, películas de óleo amortecem as ondas capilares de Bragg na superfície marinha, reduzindo o retroespalhamento ($\sigma^0$) recebido pelo radar e produzindo regiões escuras na imagem. Entretanto, esse sinal é contaminado por ruído multiplicativo (\textit{speckle}) e confunde-se visualmente com águas calmas, frentes de vento e chuva (\textit{look-alikes}), tornando a anotação manual pixel a pixel lenta, cara e sujeita a \textit{noisy labels}. Além disso, modelos puramente supervisionados treinados em poucas cenas tendem a memorizar o contexto local e perder capacidade de generalização sob \textit{domain shift}.
 
-A proposta original investigava o pré-treinamento autossupervisionado como regularizador contra rótulos ruidosos e \textit{domain shift}. \textbf{O escopo foi ajustado durante o desenvolvimento} por duas razões detalhadas na Seção~\ref{sec:method}: o conjunto rotulado disponível (150 imagens) não ofereceu poder estatístico para simular corrupção controlada de rótulos, e o aprendizado semissupervisionado com pseudo-rótulos ataca o mesmo gargalo de escassez de anotação de forma mais direta e verificável no orçamento computacional disponível.
+Ao estruturarmos este estudo sobre o acervo público IPICYT Sentinel-1, constatamos que as 150 cenas rotuladas disponíveis (apenas 120 de treino) não ofereciam poder estatístico para simular corrupção controlada de rótulos (\textit{noisy labels}) com significância sem confundir o efeito com a variância da amostragem. Direcionamos então o foco para o aproveitamento das 1.050 cenas não rotuladas por meio de um \textit{pipeline} integrado: (i) correção da amostragem e do protocolo de avaliação, (ii) representação textural local para atenuar o \textit{speckle}, (iii) pré-treino autossupervisionado para adaptar o codificador baseado em atenção ao domínio SAR e (iv) aprendizado semissupervisionado com filtragem de pseudo-rótulos por incerteza.
 
-A pergunta de pesquisa efetivamente respondida é: \textbf{um modelo semissupervisionado com seleção de pseudo-rótulos por incerteza supera o melhor baseline supervisionado na segmentação de manchas de óleo em cena completa, e essa superioridade é reprodutível entre execuções?}
+Nosso trabalho responde a duas perguntas de pesquisa: \textbf{(Q1)} um modelo semissupervisionado com seleção de pseudo-rótulos por incerteza supera o melhor \textit{baseline} supervisionado em cena completa de forma reprodutível entre \textit{seeds}? \textbf{(Q2)} qual o efeito isolado da estratégia de amostragem de \textit{patches}, da arquitetura do codificador, dos atributos texturais GLCM e do pré-treino SimMIM sobre o desempenho e a estabilidade do treinamento?
 
-Os objetivos são: (1) comparar quatro variantes supervisionadas combinando codificadores convolucional e baseado em atenção com dois decodificadores; (2) implementar o método Mean Teacher sobre a variante A2b; (3) isolar o efeito da estratégia de amostragem de patches do efeito do método de aprendizado; e (4) avaliar a reprodutibilidade da comparação final com replicação em múltiplas seeds independentes.
-
-O trabalho conecta-se aos temas de \textbf{Unlabeled Data}, pelo uso de 1.050 patches não rotulados, e de \textbf{Avaliação de Modelos}, ao demonstrar que o protocolo de avaliação por patch central inverte a ordenação e o julgamento de estabilidade dos modelos em cena inteira. Embora a pergunta original sobre rótulos ruidosos permaneça aberta, este estudo estabelece as condições de medição e o piso de variância necessários para que qualquer efeito de regularização possa ser validado nesse dataset.
+Para respondê-las, cumprimos cinco objetivos: (1) comparar o fatorial $2\times2$ supervisionado (ResNet34 e SegFormer-B2 com UNet e DeepLabV3+); (2) corrigir o viés de amostragem dos \textit{patches}; (3) calibrar o Mean Teacher sobre a arquitetura vencedora no fatorial de \textit{patches} (SegFormer-B2 + DeepLabV3+); (4) isolar o efeito arquitetural por meio do controle puramente supervisionado SegFormer-B2 (sup.); e (5) estabilizar o modelo com atributos GLCM e pré-treino SimMIM.
 
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Segmentação de manchas de óleo em SAR.} A detecção depende da diferença de retroespalhamento entre a mancha e o oceano, sinal sensível ao vento, ao ângulo de incidência e a fenômenos de baixo retroespalhamento que não são óleo (\textit{look-alikes}) \cite{brekke2005,fingas2018}. Essa fragilidade gera a ambiguidade de anotação que motiva este trabalho. O dataset adotado foi publicado nesse contexto, acompanhado de um framework em duas etapas que aplica classificação antes da segmentação \cite{trujillo2024marine}.
+\textbf{Segmentação SAR e textura GLCM.} A detecção de óleo em SAR baseia-se no amortecimento das ondas capilares pela película de óleo, que reduz o retroespalhamento, sinal sujeito a interferências de vento e \textit{look-alikes} \cite{brekke2005,fingas2018}. O dataset adotado acompanha um \textit{framework} em duas etapas que filtra cenas antes da segmentação \cite{trujillo2024marine}. Para atenuar o ruído \textit{speckle} e capturar suavidade interna e transições de borda, matrizes de coocorrência em níveis de cinza (GLCM) \cite{haralick1973} fornecem descritores locais clássicos como homogeneidade e variância.
 
-\textbf{Arquiteturas.} O fatorial combina ResNet34 como codificador convolucional \cite{he2016} e SegFormer-B2 como codificador baseado em atenção \cite{xie2021}. Como decodificadores, utilizam-se UNet \cite{ronneberger2015}, com conexões de salto entre contração e expansão, e DeepLabV3+, baseado em convoluções separáveis dilatadas em múltiplas escalas \cite{chen2018}.
+\textbf{Arquiteturas.} O fatorial combina ResNet34 como codificador convolucional \cite{he2016} e SegFormer-B2 (\texttt{mit\_b2}) como codificador hierárquico baseado em atenção \cite{xie2021}. Nos decodificadores, comparamos UNet \cite{ronneberger2015} e DeepLabV3+ com convoluções dilatadas em múltiplas escalas \cite{chen2018}.
 
-\textbf{Aprendizado semissupervisionado.} O método Mean Teacher \cite{tarvainen2017} mantém um modelo professor como média móvel exponencial (EMA) dos pesos do aluno, utilizando suas predições como alvo de consistência. A filtragem de pixels para pseudo-rotulagem via incerteza estimada por MC dropout \cite{gal2016} é a extensão adotada aqui, com otimização via AdamW \cite{kingma2015,loshchilov2019}.
+\textbf{Aprendizado semissupervisionado e autossupervisionado.} O método Mean Teacher \cite{tarvainen2017} atualiza um modelo professor por média móvel exponencial (\textit{EMA}) dos pesos do aluno e impõe consistência nas predições. Estendemos esse esquema com filtragem de pseudo-rótulos por entropia via \textit{MC dropout} \cite{gal2016} e otimizador AdamW \cite{kingma2015,loshchilov2019}. Para adaptar o codificador baseado em atenção ao domínio SAR antes do ajuste fino, adotamos o \textit{Masked Image Modeling} (SimMIM) \cite{xie2022simmim}, reconstruindo blocos mascarados com perda $L_1$ diretamente no espaço de pixels.
 
 \section{Data}
 \label{sec:data}
 
-Os dados provêm do acervo IPICYT (Zenodo), dividido em três partes: Part~I com imagens rotuladas contendo óleo \cite{trujillo2024part1}; Part~II com 685 imagens sem óleo e \textit{look-alikes} \cite{trujillo2024part2}; e Part~III com imagens de teste \cite{trujillo2024part3}. Este trabalho utilizou as 150 imagens rotuladas do Part~I, em Sigma0 e decibéis \cite{trujillo2024marine}, além de 1.050 patches não rotulados do mesmo acervo. A partição foi mantida fixa em 120 imagens para treino e 30 para validação (hash \texttt{814b38785946}), sem conjunto de teste independente.
+Utilizamos o acervo IPICYT Sentinel-1 (Zenodo) \cite{trujillo2024part1,trujillo2024marine}, composto por cenas de $2048\times2048$ pixels com bandas polarimétricas em decibéis (\texttt{VH} e \texttt{VV}, normalizadas em $[-45; 10]$~dB). O Part~I fornece 1.200 cenas com óleo; mantivemos fixas as 150 cenas rotuladas selecionadas (120 treino / 30 validação, \textit{hash} \texttt{814b38785946}) e usamos as 1.050 cenas restantes sem máscaras como conjunto não rotulado. As 685 cenas sem óleo e \textit{look-alikes} do Part~II \cite{trujillo2024part2} e o Part~III \cite{trujillo2024part3} não foram incorporados ao treino.
 
-Na proposta inicial, assumia-se que esse subconjunto priorizava cenas com alta fração de óleo. \textbf{A medição direta das máscaras refutou essa hipótese:} o menor valor observado é 2,00\% (seguido de 2,01\%, 2,01\%, 2,03\% e 2,04\%), evidenciando um filtro de corte inferior. A mediana de cobertura é de 3,52\% (quartis em 2,64\% e 5,19\%); 109 das 150 imagens têm menos de 5\% de óleo e apenas quatro superam 20\%. O filtro eliminou cenas vazias (classe negativa fácil), mantendo predominância de manchas esparsas.
+A auditoria direta das 150 máscaras revelou duas propriedades críticas (Figura~\ref{fig:dataset}). Primeiro, a cobertura mínima de óleo é 2,00\%, com mediana de 3,52\% (quartis em 2,64\% e 5,19\%); 109 das 150 imagens têm menos de 5\% de óleo e apenas quatro superam 20\%. Segundo, o \textit{patch} central fixo de $128\times128$ pixels usado no \textit{pipeline} inicial não contém nenhum pixel de óleo em 88 das 150 imagens (58,7\% do total e 60\% do treino), enquanto os demais concentram cerca de 39\% de óleo --- criando uma distribuição bimodal artificial que omitia manchas esparsas.
 
-O achado mais crítico nos dados refere-se ao patch central de $128 \times 128$ pixels usado pelo pipeline original: em \textbf{88 das 150 imagens} (58,7\% do total e 60\% do treino), esse recorte não contém nenhum pixel de óleo, enquanto os patches restantes concentram cerca de 39\% de óleo. A distribuição de treino resultante era artificialmente bimodal --- ou fundo puro, ou óleo denso --- omitindo o regime intermediário (2\% a 10\% de cobertura) predominante em operação real.
+Para atenuar o ruído \textit{speckle} antes da etapa neural e fornecer pistas explícitas de suavidade e borda, substituímos a entrada polarimétrica padrão \texttt{[VH, VV]} por um tensor textural de três canais \texttt{[VV, Homogeneity, Variance]} extraído da banda $\sigma^0_{VV}$, pois a polarização co-polarizada vertical (\texttt{VV}) exibe contraste óleo--oceano mais acentuado do que a polarização cruzada (\texttt{VH}). Após normalizar $\sigma^0_{VV}$ de $[-45; 10]$~dB para $[0,1]$ e quantizá-la em 32 níveis discretos de cinza $q$, computamos para cada pixel as diferenças absolutas $|c - q_d|$ em quatro direções ($0^\circ, 45^\circ, 90^\circ, 135^\circ$). O canal de \textbf{Homogeneity} aplica o Momento da Diferença Inversa médio, $\frac{1}{4}\sum_d (1 + |c - q_d|)^{-1}$, suavizado em janela $9\times9$ (Figura~\ref{fig:glcm}c), destacando o interior uniforme da mancha onde as ondas capilares foram amortecidas. O canal de \textbf{Variance} calcula a variância local normalizada, $\min\!\bigl(\mathrm{Var}_{9\times9}(q)/16,\, 1\bigr)$ (Figura~\ref{fig:glcm}d), realçando as transições de borda óleo--oceano enquanto suprime picos isolados de \textit{speckle}. Como calcular esses filtros 2D online sobre matrizes $2048\times2048$ em CPU criaria um severo gargalo de I/O e processamento, pré-computamos de forma vetorizada todas as 1.200 cenas em tensores \texttt{.npy} (\texttt{float16}), reduzindo o tempo de treino supervisionado de ~42 para ~12 minutos por \textit{seed}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Figuras/fig1_dataset_diagnostico.png}
+  \caption{Diagnóstico do dataset IPICYT Part~I: (a) cena \texttt{01305.tif} com 10,4\% de óleo e \textit{patch} central $128\times128$ vazio; (b) cena \texttt{00800.tif} com 3,8\% na cena e 72,4\% no \textit{patch} central; (c) histograma da cobertura real nas 150 máscaras.}
+  \label{fig:dataset}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Figuras/fig2_glcm_canais.png}
+  \caption{Recorte $512\times512$ da cena \texttt{00800.tif} ilustrando os canais GLCM pré-computados ($9\times9$, 32 níveis): (a) referência; (b) $\sigma^0_{VV}$; (c) homogeneidade (interior da mancha); (d) variância local (bordas óleo--oceano).}
+  \label{fig:glcm}
+\end{figure}
 
 \section{Methodology}
 \label{sec:method}
 
-\textbf{Fatorial supervisionado.} Avaliou-se inicialmente um fatorial $2 \times 2$ cruzando ResNet34 e SegFormer-B2 com UNet e DeepLabV3+ sob mesma partição, pré-processamento e orçamento de 30 épocas, gerando as variantes A1 (ResNet34+UNet), A1b (ResNet34+DeepLabV3+), A2 (SegFormer-B2+UNet) e A2b (SegFormer-B2+DeepLabV3+).
+\subsection{Arquiteturas, perda supervisionada e amostragem de \textit{patches}}
 
-\textbf{Mean Teacher.} A etapa semissupervisionada parte da arquitetura A2b (SegFormer-B2 + DeepLabV3+). Os pesos do professor são atualizados via EMA, $\theta_t = \alpha \theta_{t-1} + (1-\alpha)\theta_s$, com $\alpha$ calibrado pela duração do treino. A incerteza do professor é estimada por $T$ passadas de MC dropout, filtrando por entropia média quais pixels recebem pseudo-rótulo. A função de perda soma o termo supervisionado, o termo de pseudo-rótulo e a perda de consistência entre a predição do aluno (entrada perturbada) e a do professor (entrada limpa), com os termos não supervisionados escalados por um \textit{warm-up} linear.
+Para avaliar o papel do campo receptivo em manchas alongadas, cruzamos dois codificadores --- \textbf{ResNet34} \cite{he2016} (convoluções locais hierárquicas) e \textbf{SegFormer-B2} (\texttt{mit\_b2} \cite{xie2021}, autoatenção hierárquica multi-escala capaz de integrar contexto distante ao longo da cena) --- com dois decodificadores: \textbf{UNet} \cite{ronneberger2015} (conexões diretas por resolução) e \textbf{DeepLabV3+} \cite{chen2018} (\textit{Atrous Spatial Pyramid Pooling} em múltiplas taxas de dilatação). Como a mediana de óleo é de apenas 3,52\% por imagem, treinamos todas as redes minimizando uma perda combinada igualmente ponderada,
+\begin{equation}
+  \mathcal{L}_{\text{sup}} = 0{,}5\,\mathcal{L}_{\text{CE}} + 0{,}5\,\mathcal{L}_{\text{Dice}},
+\end{equation}
+em que a entropia cruzada ($\mathcal{L}_{\text{CE}}$) estabiliza os gradientes pixel a pixel e a perda de Dice ($\mathcal{L}_{\text{Dice}}$) combate diretamente o desbalanceamento severo entre óleo e oceano.
 
-\textbf{Estratégia de amostragem (pipeline de dados).} Compararam-se três regimes de extração de patches com protocolo de validação idêntico: (i) patch central fixo (original); (ii) amostragem aleatória uniforme na cena; e (iii) amostragem aleatória balanceada, garantindo presença de óleo em 50\% dos patches. A amostragem aleatória remove o viés espacial, e o balanceamento injeta exemplos do regime intermediário.
+Comparamos três regimes de extração de \textit{patches} de $128\times128$ pixels: (i) \textit{patch} central fixo; (ii) amostragem aleatória uniforme sobre toda a imagem; e (iii) \textbf{amostragem aleatória balanceada}, que força metade das amostras de treino ($p=0{,}5$) a buscar um recorte com pelo menos 2\% de óleo em até 12 sorteios aleatórios, sorteando os outros 50\% uniformemente (além de espelhamentos e rotações de $90^\circ$). Essa estratégia elimina o viés dos 60\% de recortes centrais vazios sem descartar o fundo oceânico necessário para controlar falsos positivos.
 
-\textbf{Configurações semissupervisionadas.} Testaram-se três calibrações do Mean Teacher sobre A2b: \texttt{v1} (patch fixo, limiar de entropia $\tau_u=0{,}95$, consistência $\beta=0{,}1$, $\alpha=0{,}99$); \texttt{v2} (patch fixo, $\tau_u=0{,}25$, $\beta=1{,}0$, $\alpha=0{,}999$); e \texttt{v3} (amostragem balanceada, $\tau_u=0{,}25$, $\beta=0{,}5$, $\alpha=0{,}995$, calibrado para 1.800 passos).
+\subsection{Pré-treino autossupervisionado via SimMIM}
+
+Codificadores baseados em autoatenção pré-treinados apenas no ImageNet esperam estatísticas de fotografias RGB naturais e respondem de forma instável ao ruído \textit{speckle} SAR, gerando pseudo-rótulos erráticos no início do treino semissupervisionado. Para adaptar o codificador \texttt{mit\_b2} ao domínio SAR antes do ajuste fino supervisionado, executamos uma única rodada de pré-treino autossupervisionado \textbf{SimMIM} \cite{xie2022simmim} sobre um conjunto estritamente sem rótulos de 1.170 cenas (as 1.050 cenas não rotuladas + as 120 cenas de treino sem acesso às máscaras, excluindo integralmente as 30 cenas de validação).
+
+Em cada passo, sorteamos \textit{patches} $128\times128$ dos três canais \texttt{[VV, Homogeneity, Variance]}, dividimos o recorte em uma grade $8\times8$ de blocos de $16\times16$ pixels e mascaramos aleatoriamente 65\% desses blocos ($M \in \{0,1\}$), substituindo seus pixels por um vetor aprendível $m_{\text{tok}}$: $x_{\text{mask}} = x \odot (1 - M) + m_{\text{tok}} \odot M$. O codificador \texttt{mit\_b2} extrai quatro mapas multi-escala (64, 128, 320 e 512 canais), projetados para 128 canais, interpolados à maior resolução, concatenados e decodificados por um cabeçalho leve com convoluções e \texttt{PixelShuffle(4)} para reconstruir $\hat{x}$. A rede minimiza a perda $L_1$ exclusivamente sobre os pixels ocultos,
+\begin{equation}
+  \mathcal{L}_{\text{MIM}} = \frac{\sum |(\hat{x} - x) \odot M|}{\sum M},
+\end{equation}
+forçando o codificador a inferir a geometria da película de óleo e a textura do oceano a partir dos blocos visíveis vizinhos. Em 30 épocas (1.800 passos, \textit{batch size} 2, AdamW), $\mathcal{L}_{\text{MIM}}$ convergiu de 0,1109 para 0,0222 (melhor 0,0216); em seguida, o cabeçalho de reconstrução foi descartado e apenas os pesos do codificador (\texttt{segformer\_b2\_mim.pth}) foram transferidos às etapas seguintes.
+
+\subsection{Mean Teacher com filtragem de incerteza via \textit{MC dropout}}
+
+Para aproveitar as 1.050 cenas não rotuladas evitando que o modelo reforce seus próprios erros (\textit{confirmation bias}), adotamos a arquitetura \textbf{Mean Teacher} \cite{tarvainen2017} sobre SegFormer-B2 + DeepLabV3+. A rede aluna ($\theta_s$) recebe lotes rotulados ($\mathcal{L}_{\text{sup}}$) e recortes não rotulados perturbados por \textit{speckle} multiplicativo ($x_{\text{noisy}}$). O professor ($\theta_t$) não recebe gradientes e é atualizado a cada passo por média móvel exponencial (\textit{EMA}) dos pesos do aluno:
+\begin{equation}
+  \theta_t \leftarrow \alpha\,\theta_{t-1} + (1 - \alpha)\,\theta_s.
+\end{equation}
+Para cada entrada não rotulada limpa ($x_{\text{clean}}$), o professor executa $T=8$ passadas estocásticas com \textit{dropout} ativo (\textit{Monte Carlo dropout} \cite{gal2016}), produzindo a probabilidade média $\bar{p}_t$ e a entropia preditiva normalizada $u \in [0,1]$ como medida de incerteza epistêmica. Definimos então dois termos não supervisionados: (i) a perda de pseudo-rótulo $\mathcal{L}_{\text{pl}}$, dada pela entropia cruzada contra $\arg\max \bar{p}_t$ apenas nos pixels confiáveis ($u < \tau_u$ após o \textit{warm-up}, ou confiança $\ge 0{,}95$ durante o \textit{warm-up}), evitando treinar sobre regiões ambíguas; e (ii) a perda de consistência $\mathcal{L}_{\text{cons}}$, erro quadrático médio entre as probabilidades \textit{softmax} do aluno e $\bar{p}_t$ ponderado pixel a pixel por $(1 - u)$. A função objetivo total é:
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\text{sup}} + w(t)\bigl(\lambda\,\mathcal{L}_{\text{pl}} + \beta\,\mathcal{L}_{\text{cons}}\bigr),
+\end{equation}
+em que $\lambda=1{,}0$ e $w(t)$ é uma rampa exponencial de \textit{warm-up} nos primeiros 100 passos para impedir que um professor ainda não calibrado corrompa o início do treino.
+
+O decaimento $\alpha$ controla um compromisso crítico em $N=1.800$ passos: a janela efetiva média é $\frac{1}{1-\alpha}$ passos e o peso residual da inicialização aleatória no professor ao final do treino vale $\alpha^N$. Testamos três regimes: \textbf{\textit{EMA curta}} ($\alpha=0{,}990$, janela de 1,7 época, $\tau_u=0{,}95$, $\beta=0{,}1$), onde o professor oscila quase junto com ruídos do aluno; \textbf{\textit{EMA longa}} ($\alpha=0{,}999$, janela de 16,7 épocas, $\tau_u=0{,}25$, $\beta=1{,}0$), que retém $16{,}5\%$ de peso da inicialização aleatória ao final do treino; e \textbf{\textit{EMA média}} ($\alpha=0{,}995$, janela de 3,3 épocas, $\tau_u=0{,}25$, $\beta=0{,}5$, resíduo de apenas $0{,}0121\%$), escolhida por equilibrar suavização temporal e adaptação.
+
+\subsection{Modelos comparados na ablação controlada}
+
+Para isolar o efeito de cada componente sob idêntico decodificador DeepLabV3+ e amostragem balanceada (50\%), avaliamos seis configurações: (1) \textbf{ResNet34 (sup.)}, \textit{baseline} convolucional com \texttt{[VH, VV]} e ImageNet; (2) \textbf{Mean Teacher}, SegFormer-B2 com \texttt{[VH, VV]}, ImageNet e \textit{EMA média}, testando o ganho semissupervisionado bruto; (3) \textbf{SegFormer-B2 (sup.)}, controle puramente supervisionado de mesma arquitetura, separando o ganho arquitetural do efeito do Mean Teacher; (4) \textbf{SegFormer-B2 + GLCM}, substituindo \texttt{[VH, VV]} por \texttt{[VV, Homogeneity, Variance]} para isolar o efeito dos descritores texturais; (5) \textbf{SegFormer-B2 + SimMIM}, inicializando com \texttt{segformer\_b2\_mim.pth} sobre a entrada GLCM para isolar o efeito do pré-treino autossupervisionado; e (6) \textbf{Mean Teacher + SimMIM}, combinando Mean Teacher com \textit{EMA média}, entrada GLCM e pré-treino SimMIM para verificar se a adaptação ao domínio SAR estabiliza os pseudo-rótulos.
 
 \section{Experiments}
 \label{sec:exp}
 
-\textbf{Desenho experimental.} A comparação final emparelha as 30 cenas de validação: para cada cena, calcula-se a média das seeds de cada modelo e a diferença pareada. Intervalos de confiança (95\%) e valores-$p$ são obtidos por bootstrap com 10.000 reamostragens, verificados por teste $t$ pareado. Complementarmente, aplica-se um teste $t$ independente, considerando cada seed como unidade amostral.
+\textbf{Protocolo estatístico.} Avaliamos todas as 30 cenas de validação em resolução nativa ($2048\times2048$ pixels) por janela deslizante de $128\times128$ sem sobreposição, computando a média das três \textit{seeds} (42, 2026 e 7777) por modelo em cada cena. Empregamos dois testes complementares porque respondem a perguntas distintas: (i) a \textbf{análise pareada por cena} (\textit{bootstrap} com 10.000 reamostragens e teste $t$ pareado, gerando $p_{\text{boot}}$) compara os modelos sempre sobre as mesmas imagens, removendo a variância de dificuldade entre cenas fáceis e difíceis; e (ii) o \textbf{teste $t$ independente por \textit{seed}} ($n=3$ execuções por modelo, gerando $p_{\text{seed}}$) verifica se o ganho médio supera a estocasticidade de inicialização e amostragem, condição necessária para reprodutibilidade em novos treinamentos. Estratificamos ainda os resultados entre cenas esparsas ($\le 2{,}6\%$ de óleo, $n=8$) e densas ($> 2{,}6\%$, $n=22$).
 
-\textbf{Baselines e métricas.} O baseline principal é o melhor modelo supervisionado sob o pipeline balanceado (\texttt{A1b\_bal}), replicado em três seeds. A métrica principal é o IoU da classe óleo na imagem inteira (média por imagem, dando peso igual às 30 cenas). A métrica de validação durante o treino usa IoU agregado por pixel no patch central; os dois estimadores não são intercambiáveis e não são comparados diretamente.
-
-\textbf{Implementação.} Todos os modelos foram treinados por 30 épocas (1.800 passos totais), \textit{batch size} 2, 100 passos de \textit{warm-up} e 8 passadas de MC dropout no Mean Teacher, utilizando as seeds 42, 2026 e 7777. O treinamento ocorreu em CPU, levando cerca de 42 minutos por execução supervisionada e 2 horas por execução semissupervisionada.
+\textbf{Métricas e implementação.} A métrica principal é a média do IoU da classe óleo na imagem inteira (peso igual às 30 cenas). Durante o treino, a seleção de \textit{checkpoint} acompanha o IoU agregado por pixel apenas no \textit{patch} central de $128\times128$ pixels; por acumularem pixels globalmente e concentrarem a avaliação em recortes centrais, os dois estimadores não são diretamente comparáveis. Todos os modelos foram treinados em CPU por 30 épocas (1.800 passos, \textit{batch size} 2, otimizador AdamW com $\text{lr} = 3\times10^{-4}$ e decaimento por passo), levando ~42 min (supervisionado em TIFF), ~12 min (supervisionado com \texttt{.npy} GLCM), ~8 min (pré-treino SimMIM único) e ~2 h (Mean Teacher).
 
 \section{Results}
 \label{sec:results}
 
-Os resultados são apresentados em três etapas: o fatorial supervisionado no pipeline original, o estudo de ablação da amostragem de patches e a comparação final entre o modelo semissupervisionado (\texttt{A3Uv3}) e o baseline supervisionado balanceado (\texttt{A1b\_bal}).
-
-\textbf{Fatorial supervisionado original.} A Tabela~\ref{tab:fatorial} mostra o IoU (agregado por pixel) das quatro variantes no pipeline original (1 seed). No patch central, as arquiteturas baseadas em atenção lideram (A2b com 0,5329 e A2 com 0,5066) e A1b fica em último (0,4612). Na imagem inteira, a ordenação se inverte completamente: A1b assume o primeiro lugar (0,4730, único com variação positiva de $+$0,0118), enquanto as demais caem entre 0,0873 e 0,1547.
+\textbf{Fatorial inicial, amostragem e calibração da \textit{EMA}.} Na Tabela~\ref{tab:fatorial}, as arquiteturas com atenção lideram no \textit{patch} central (SegFormer-B2 + DeepLabV3+ com 0,5329), mas invertem a ordem na cena inteira, onde ResNet34 + DeepLabV3+ assume a liderança (0,4730) e SegFormer-B2 + DeepLabV3+ cai para 0,3976. A Tabela~\ref{tab:amostragem_ema} mostra que a amostragem balanceada (50\%) eleva o IoU da ResNet34 + DeepLabV3+ na cena inteira de 0,4555 para 0,5692 na \textit{seed} 42 ($+25{,}0\%$ relativo) e que apenas a janela intermediária da \textit{EMA} (\textit{EMA média}: 3,3 épocas, resíduo inicial de 0,0121\%) supera esse \textit{baseline} em 1 \textit{seed} (0,6505 em 3 \textit{seeds}), ao passo que \textit{EMA curta} (1,7 época) e \textit{EMA longa} (16,7 épocas, 16,5\% de resíduo inicial) degradam abaixo do controle supervisionado.
 
 \begin{table}[t]
-  \caption{IoU da classe óleo nas quatro variantes supervisionadas (agregado por pixel, 1 seed, pipeline original de patch central fixo).}
+  \caption{IoU da classe óleo no fatorial $2\times2$ inicial (agregado por pixel, 1 \textit{seed}, \textit{patch} central fixo).}
   \label{tab:fatorial}
   \centering
+  \scriptsize
   \begin{tabular}{lccc}
     \toprule
-    Variante & Patch central & Imagem inteira & Variação \\
+    Arquitetura (codificador + decodificador) & \textit{Patch} central & Imagem inteira & Variação \\
     \midrule
-    A1: ResNet34 + UNet            & 0,4852 & 0,3979 & $-$0,0873 \\
-    A1b: ResNet34 + DeepLabV3+     & 0,4612 & 0,4730 & $+$0,0118 \\
-    A2: SegFormer-B2 + UNet        & 0,5066 & 0,3519 & $-$0,1547 \\
-    A2b: SegFormer-B2 + DeepLabV3+ & 0,5329 & 0,3976 & $-$0,1353 \\
+    ResNet34 + UNet            & 0,4852 & 0,3979 & $-$0,0873 \\
+    ResNet34 + DeepLabV3+      & 0,4612 & 0,4730 & $+$0,0118 \\
+    SegFormer-B2 + UNet        & 0,5066 & 0,3519 & $-$0,1547 \\
+    SegFormer-B2 + DeepLabV3+  & 0,5329 & 0,3976 & $-$0,1353 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Efeito do pipeline de amostragem.} A Tabela~\ref{tab:bracos} isola o efeito da escolha de patches na seed 42 sob validação idêntica. A amostragem aleatória sem viés (\texttt{A1b\_rand}) alcança 0,5394 na imagem inteira contra 0,4555 do patch fixo ($+$0,0839, ou $+$18,4\% relativo). A amostragem balanceada (\texttt{A1b\_bal}) atinge 0,5692 ($+$0,1137 sobre o fixo, ou $+$25,0\% relativo). A diferença entre \texttt{A1b\_bal} e \texttt{A1b\_rand} ($+$0,0298) não é estatisticamente distinguível de zero (IC 95\% $[-0{,}0218; +0{,}0837]$, $t = 1{,}09$, $p = 0{,}27$, 18 vitórias em 30 cenas). Replicando em três seeds, \texttt{A1b\_bal} obtém 0,5692, 0,6301 e 0,5497 (média $0{,}5830 \pm 0{,}0420$), um ganho de $+$0,0980 ($+$20,2\% relativo) sobre o A1b original ($0{,}4850 \pm 0{,}0259$).
-
 \begin{table}[t]
-  \caption{Ablação da estratégia de amostragem de patches no modelo A1b (seed 42).}
-  \label{tab:bracos}
+  \caption{Esquerda: ablação de amostragem em ResNet34 + DeepLabV3+ (\textit{seed} 42). Direita: calibração \textit{EMA} do Mean Teacher sobre SegFormer-B2 + DeepLabV3+ (1.800 passos; $\lambda=1{,}0$; 8 passadas de \textit{MC dropout}).}
+  \label{tab:amostragem_ema}
   \centering
-  \begin{tabular}{llcc}
-    \toprule
-    Braço & Amostragem & Patch central & Imagem inteira \\
-    \midrule
-    \texttt{A1b\_old}  & patch central fixo                   & 0,4668 & 0,4555 \\
-    \texttt{A1b\_rand} & aleatória na cena, sem viés          & 0,5255 & 0,5394 \\
-    \texttt{A1b\_bal}  & aleatória, 50\% com presença de óleo & 0,5255 & 0,5692 \\
-    \bottomrule
-  \end{tabular}
+  \scriptsize
+  \begin{minipage}[t]{0.42\linewidth}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+      Amostragem de \textit{patches} & Central & Inteira \\
+      \midrule
+      \textit{Patch} central fixo & 0,4668 & 0,4555 \\
+      Aleatória uniforme          & 0,5255 & 0,5394 \\
+      Aleatória balanceada (50\%) & 0,5255 & 0,5692 \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.55\linewidth}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      Configuração & $\tau_u$ & $\beta$ & $\alpha$ & Janela & Inteira & \textit{Seeds} \\
+      \midrule
+      EMA curta (fixo) & 0,95 & 0,1 & 0,990 & 1,7 ép. & 0,4247 & 3 \\
+      EMA longa (fixo) & 0,25 & 1,0 & 0,999 & 16,7 ép. & 0,2989 & 1 \\
+      EMA média (bal.) & 0,25 & 0,5 & 0,995 & 3,3 ép. & 0,6505 & 3 \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{minipage}
 \end{table}
 
-\textbf{Configurações semissupervisionadas e hiperparâmetros.} A Tabela~\ref{tab:config} resume as configurações avaliadas e a Tabela~\ref{tab:hparams} detalha os hiperparâmetros das versões Mean Teacher. As versões \texttt{v1} e \texttt{v2} ficam abaixo do baseline balanceado em ambos os protocolos. A versão \texttt{A3Uv3}, com amostragem balanceada e janela efetiva da EMA em 3,3 épocas (peso residual da inicialização de 0,0121\%), atinge 0,7767 no patch central e 0,6505 na imagem inteira. A diferença sobre \texttt{A1b\_bal} cai de 0,1853 no patch central para 0,0675 na imagem inteira (fator de 2,7).
+\textbf{Consolidado dos modelos balanceados e análise pareada.} As Tabelas~\ref{tab:consolidado} e~\ref{tab:pareado} e as Figuras~\ref{fig:protocolos_seeds}--\ref{fig:qualitativo} resumem os seis modelos sob amostragem balanceada em três \textit{seeds}. O controle SegFormer-B2 (sup.) obtém o maior IoU médio global ($0{,}6716 \pm 0{,}0287$; \textit{seeds} 0,6925, 0,6389 e 0,6834), superando ResNet34 (sup.) em $+$0,0886 ($p_{\text{boot}} < 0{,}0001$, $p_{\text{seed}} = 0{,}0391$) e Mean Teacher (ImageNet) em $+$0,0212 ($p_{\text{boot}} = 0{,}0162$, 22/30 cenas). A entrada GLCM em SegFormer-B2 + GLCM reduz o desvio entre \textit{seeds} para 0,0080 e eleva cenas densas para 0,6940, mas recua em cenas esparsas (0,5845). O pré-treino SimMIM no Mean Teacher (Mean Teacher + SimMIM) elimina as explosões de $\mathcal{L}_{\text{pl}}$ (máximo 0,0898 vs.\ 1,3388 no Mean Teacher com ImageNet), comprime o desvio para 0,0142, supera SegFormer-B2 + SimMIM em $+$0,0157 ($p_{\text{boot}} = 0{,}0442$) e ResNet34 (sup.) em $+$0,0839 ($p_{\text{seed}} = 0{,}0305$), liderando em manchas densas (0,6984).
 
 \begin{table}[t]
-  \caption{Desempenho médio das configurações avaliadas nos dois protocolos.}
-  \label{tab:config}
+  \caption{Desempenho médio ($\pm 1\sigma$ em 3 \textit{seeds}: 42, 2026, 7777) para os seis modelos com decodificador DeepLabV3+ e amostragem balanceada (50\%), estratificado por cobertura de óleo (esparsas $\le 2{,}6\%$, $n=8$; densas $> 2{,}6\%$, $n=22$), e pico da perda de pseudo-rótulo ($\max \mathcal{L}_{\text{pl}}$).}
+  \label{tab:consolidado}
   \centering
-  \small
-  \begin{tabular}{llccc}
+  \scriptsize
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llccccc}
     \toprule
-    Configuração & Arquitetura & Patch central & Imagem inteira & Seeds \\
+    Modelo & Entrada / Inic. & \textit{Patch} central & Cena inteira & Esparsas & Densas & $\max \mathcal{L}_{\text{pl}}$ \\
     \midrule
-    \texttt{A3U v1}       & SegFormer-B2 + DeepLabV3+ & 0,5550 & 0,4247 & 3 \\
-    \texttt{A3U v2}       & SegFormer-B2 + DeepLabV3+ & 0,5002 & 0,2989 & 1 \\
-    \texttt{A1b original} & ResNet34 + DeepLabV3+     & 0,4851 & 0,4850 & 3 \\
-    \texttt{A1b\_bal}     & ResNet34 + DeepLabV3+     & 0,5914 & 0,5830 & 3 \\
-    \texttt{A3Uv3}        & SegFormer-B2 + DeepLabV3+ & 0,7767 & 0,6505 & 3 \\
+    ResNet34 (sup.)       & \texttt{[VH, VV]} / ImageNet & $0{,}5914 \pm 0{,}0743$ & $0{,}5830 \pm 0{,}0420$ & 0,6245 & 0,5679 & --- \\
+    Mean Teacher          & \texttt{[VH, VV]} / ImageNet & $0{,}7767 \pm 0{,}0122$ & $0{,}6505 \pm 0{,}0725$ & 0,5794 & 0,6763 & 1,3388 \\
+    SegFormer-B2 (sup.)   & \texttt{[VH, VV]} / ImageNet & $0{,}7886 \pm 0{,}0161$ & $\mathbf{0{,}6716 \pm 0{,}0287}$ & \textbf{0,6415} & 0,6826 & --- \\
+    SegFormer-B2 + GLCM   & \texttt{[VV, Hom, Var]} / ImageNet & $0{,}8034 \pm 0{,}0147$ & $0{,}6648 \pm 0{,}0080$ & 0,5845 & 0,6940 & --- \\
+    SegFormer-B2 + SimMIM & \texttt{[VV, Hom, Var]} / SimMIM & $0{,}7915 \pm 0{,}0157$ & $0{,}6512 \pm 0{,}0076$ & 0,5744 & 0,6791 & --- \\
+    Mean Teacher + SimMIM & \texttt{[VV, Hom, Var]} / SimMIM & $\mathbf{0{,}8044 \pm 0{,}0111}$ & $0{,}6669 \pm 0{,}0142$ & 0,5803 & \textbf{0,6984} & \textbf{0,0898} \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{table}[t]
-  \caption{Hiperparâmetros das configurações semissupervisionadas (1.800 passos por execução). A janela efetiva traduz $\alpha$ em épocas e o peso residual corresponde a $\alpha^{1800}$.}
-  \label{tab:hparams}
-  \centering
-  \small
-  \begin{tabular}{lccc}
-    \toprule
-    Parâmetro & v1 & v2 & v3 \\
-    \midrule
-    Amostragem de patches & patch fixo & patch fixo & 50\% com óleo \\
-    Limiar de entropia $\tau_u$ & 0,95 & 0,25 & 0,25 \\
-    Peso do pseudo-rótulo $\lambda$ & 1,0 & 1,0 & 1,0 \\
-    Peso da consistência $\beta$ & 0,1 & 1,0 & 0,5 \\
-    Decaimento EMA $\alpha$ & 0,99 & 0,999 & 0,995 \\
-    Passos de \textit{warm-up} & 100 & 100 & 100 \\
-    Janela efetiva de $\alpha$ (épocas) & 1,7 & 16,7 & 3,3 \\
-    Peso residual da inicialização & 0,0000014\% & 16,5\% & 0,0121\% \\
-    Passadas de MC dropout & 8 & 8 & 8 \\
-    Épocas / \textit{batch size} & 30 / 2 & 30 / 2 & 30 / 2 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{Comparação pareada e replicação por seed.} A Tabela~\ref{tab:pareado} e a Figura~\ref{fig:pareado} mostram a evolução da diferença pareada na imagem inteira contra a média de três seeds de \texttt{A1b\_bal}. Com três seeds de cada lado, \texttt{A3Uv3} supera \texttt{A1b\_bal} em $+$0,0675 de IoU (IC 95\% $[+0{,}0160; +0{,}1227]$, $p = 0{,}0090$, 20 vitórias em 30 cenas). Entretanto, tratando cada seed como observação independente ($0{,}6505 \pm 0{,}0725$ vs.\ $0{,}5830 \pm 0{,}0420$), o erro-padrão da diferença é 0,0484, resultando em $t = 1{,}4$ e $p \approx 0{,}26$. A Figura~\ref{fig:seeds} exibe cada execução individualmente nos dois protocolos.
-
-\begin{table}[t]
-  \caption{Comparação pareada na imagem inteira (30 cenas) de \texttt{A3Uv3} contra a média de três seeds de \texttt{A1b\_bal}.}
+  \caption{Comparações pareadas na imagem inteira (30 cenas, média de 3 \textit{seeds}; bootstrap 10.000 reamostragens, teste $t$ pareado por cena e $p_{\text{seed}}$ do teste $t$ independente por \textit{seed}).}
   \label{tab:pareado}
   \centering
-  \begin{tabular}{lccc}
+  \scriptsize
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccccc}
     \toprule
-    Estatística & 1 seed & 2 seeds & 3 seeds \\
+    Comparação ($A - B$) & Diferença & IC 95\% (bootstrap) & $p_{\text{boot}}$ & $t_{\text{pareado}}$ & Vitórias ($A/B$) & $p_{\text{seed}}$ \\
     \midrule
-    Diferença média      & $+$0,1175 & $+$0,0509 & $+$0,0675 \\
-    Desvio entre imagens & 0,1535 & 0,1856 & 0,1523 \\
-    IC 95\%              & [$+$0,0660; $+$0,1739] & [$-$0,0123; $+$0,1182] & [$+$0,0160; $+$0,1227] \\
-    $p$ bootstrap        & 0,0002 & 0,1152 & 0,0090 \\
-    $t$ pareado          & $+$4,192 & $+$1,502 & $+$2,427 \\
-    \texttt{A3Uv3} vence & 25 de 30 & 17 de 30 & 20 de 30 \\
-    \texttt{A1b\_bal} vence & 5 de 30 & 13 de 30 & 10 de 30 \\
+    Mean Teacher vs.\ ResNet34 (sup.)         & $+$0,0675 & [$+$0,0160; $+$0,1227] & 0,0090 & $+$2,427 & 20/30 & 0,2355 \\
+    SegFormer-B2 (sup.) vs.\ ResNet34 (sup.)  & $+$0,0886 & [$+$0,0446; $+$0,1372] & $<$0,0001 & $+$3,669 & 25/30 & 0,0391 \\
+    Mean Teacher vs.\ SegFormer-B2 (sup.)     & $-$0,0212 & [$-$0,0377; $-$0,0044] & 0,0162 & $-$2,448 & 8/30  & 0,6626 \\
+    SegFormer-B2 + GLCM vs.\ SegFormer-B2 (sup.) & $-$0,0069 & [$-$0,0299; $+$0,0153] & 0,5608 & $-$0,588 & 15/30 & 0,7100 \\
+    SegFormer-B2 + GLCM vs.\ ResNet34 (sup.)  & $+$0,0818 & [$+$0,0270; $+$0,1388] & 0,0030 & $+$2,817 & 22/30 & 0,0295 \\
+    SegFormer-B2 + SimMIM vs.\ ResNet34 (sup.) & $+$0,0682 & [$+$0,0130; $+$0,1264] & 0,0160 & $+$2,302 & 23/30 & 0,0503 \\
+    Mean Teacher + SimMIM vs.\ SegFormer-B2 + SimMIM & $+$0,0157 & [$+$0,0005; $+$0,0316] & 0,0442 & $+$1,944 & 19/30 & 0,1664 \\
+    Mean Teacher + SimMIM vs.\ ResNet34 (sup.) & $+$0,0839 & [$+$0,0272; $+$0,1430] & 0,0034 & $+$2,781 & 23/30 & 0,0305 \\
+    Mean Teacher + SimMIM vs.\ Mean Teacher   & $+$0,0165 & [$-$0,0066; $+$0,0387] & 0,1592 & $+$1,414 & 20/30 & 0,7193 \\
+    Mean Teacher + SimMIM vs.\ SegFormer-B2 (sup.) & $-$0,0047 & [$-$0,0325; $+$0,0225] & 0,7338 & $-$0,332 & 13/30 & 0,8110 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \begin{figure}[htbp]
   \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[compacto, ybar, bar width=6.5pt, enlarge x limits=0.14,
+      ymin=0.45, ymax=0.86, ytick={0.5,0.6,0.7,0.8},
+      xtick={1,2,3,4,5,6},
+      xticklabels={ResNet34,MT,SegF,GLCM,SimMIM,MT+MIM},
+      xticklabel style={font=\tiny,rotate=20,anchor=east},
+      legend style={font=\tiny, at={(0.5,-0.28)}, anchor=north, legend columns=-1},
+      title={\textit{Patch} central vs.\ Cena inteira ($\pm 1\sigma$)}]
+    \addplot[fill=azul, bar shift=-4.25pt, error bars/.cd, y dir=both, y explicit, error bar style={black, thin}]
+      table[x=x, y=y, y error plus=sd, y error minus=sd] {
+      x y sd
+      1 0.5914 0.0743
+      2 0.7767 0.0122
+      3 0.7886 0.0161
+      4 0.8034 0.0147
+      5 0.7915 0.0157
+      6 0.8044 0.0111
+    };
+    \addplot[fill=verde, bar shift=4.25pt, error bars/.cd, y dir=both, y explicit, error bar style={black, thin}]
+      table[x=x, y=y, y error plus=sd, y error minus=sd] {
+      x y sd
+      1 0.5830 0.0420
+      2 0.6505 0.0725
+      3 0.6716 0.0287
+      4 0.6648 0.0080
+      5 0.6512 0.0076
+      6 0.6669 0.0142
+    };
+    \addplot[only marks, mark=*, mark size=1.1pt, color=black!85, bar shift=4.25pt] coordinates {
+      (1,0.5692) (1,0.6301) (1,0.5497)
+      (2,0.5673) (2,0.7005) (2,0.6836)
+      (3,0.6389) (3,0.6925) (3,0.6834)
+      (4,0.6600) (4,0.6740) (4,0.6604)
+      (5,0.6490) (5,0.6597) (5,0.6450)
+      (6,0.6541) (6,0.6645) (6,0.6822)
+    };
+    \legend{\textit{Patch} central, Cena inteira, \textit{Seeds}}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Desempenho ($\pm 1\sigma$; \textit{MT} = Mean Teacher, \textit{SegF} = SegFormer-B2): pontos pretos mostram cada \textit{seed} na cena inteira, evidenciando o colapso da \textit{seed} 2026 no MT (0,5673) e a estabilização com SimMIM.}
+    \label{fig:protocolos_seeds}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.50\linewidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[compacto, xmin=1, xmax=30, ymin=0, ymax=1.45,
+      ytick={0,0.3,0.6,0.9,1.2}, xtick={1,5,10,15,20,25,30},
+      xlabel={Época}, ylabel={Perda $\mathcal{L}_{\text{pl}}$},
+      legend style={font=\tiny, at={(0.5,-0.36)}, anchor=north, legend columns=2},
+      title={Estabilização da perda $\mathcal{L}_{\text{pl}}$ (3 \textit{seeds})}]
+    \addplot[color=laranja, thin, dashed] coordinates {
+      (1,0.0139) (2,0.0471) (3,0.0325) (4,0.0381) (5,0.0963) (6,0.0288) (7,0.0286) (8,0.0321) (9,0.0232) (10,0.0243)
+      (11,0.0421) (12,0.0300) (13,0.0225) (14,0.0469) (15,0.0305) (16,0.0247) (17,0.0282) (18,0.0273) (19,0.0279) (20,0.0474)
+      (21,0.0388) (22,0.0435) (23,0.0574) (24,0.0562) (25,0.0274) (26,0.0263) (27,0.0212) (28,0.0525) (29,0.0326) (30,0.0417)
+    };
+    \addplot[color=laranja, thick, densely dotted] coordinates {
+      (1,0.0090) (2,0.0000) (3,0.3590) (4,0.0557) (5,0.1944) (6,0.0471) (7,0.0292) (8,0.0381) (9,0.0272) (10,0.0727)
+      (11,0.0395) (12,0.0415) (13,0.0322) (14,0.0449) (15,0.0337) (16,0.0441) (17,0.0385) (18,0.0681) (19,0.0649) (20,0.0296)
+      (21,0.0368) (22,0.0281) (23,0.0217) (24,0.0344) (25,0.0301) (26,0.0299) (27,0.0288) (28,0.0504) (29,0.0378) (30,0.0249)
+    };
+    \addplot[color=laranja, thick] coordinates {
+      (1,0.0041) (2,0.0579) (3,0.0459) (4,0.0285) (5,0.5306) (6,0.0594) (7,0.0340) (8,0.0279) (9,0.0286) (10,0.0470)
+      (11,0.0353) (12,1.3388) (13,0.5135) (14,0.0469) (15,0.0381) (16,0.0258) (17,0.0430) (18,0.0246) (19,0.0252) (20,0.0260)
+      (21,0.0349) (22,0.0253) (23,0.0232) (24,0.0924) (25,0.0267) (26,0.0320) (27,0.0293) (28,0.0605) (29,0.0244) (30,0.0316)
+    };
+    \addplot[color=azul, thick] coordinates {
+      (1,0.0057) (2,0.0462) (3,0.0324) (4,0.0286) (5,0.0537) (6,0.0385) (7,0.0551) (8,0.0470) (9,0.0642) (10,0.0345)
+      (11,0.0236) (12,0.0283) (13,0.0280) (14,0.0302) (15,0.0298) (16,0.0445) (17,0.0290) (18,0.0211) (19,0.0898) (20,0.0227)
+      (21,0.0267) (22,0.0880) (23,0.0250) (24,0.0253) (25,0.0197) (26,0.0366) (27,0.0225) (28,0.0196) (29,0.0193) (30,0.0247)
+    };
+    \addplot[color=verde, thick] coordinates {
+      (1,0.0150) (2,0.0010) (3,0.0062) (4,0.0329) (5,0.0325) (6,0.0351) (7,0.0357) (8,0.0502) (9,0.0280) (10,0.0707)
+      (11,0.0242) (12,0.0538) (13,0.0230) (14,0.0311) (15,0.0231) (16,0.0626) (17,0.0217) (18,0.0215) (19,0.0245) (20,0.0248)
+      (21,0.0246) (22,0.0448) (23,0.0215) (24,0.0320) (25,0.0581) (26,0.0261) (27,0.0552) (28,0.0203) (29,0.0201) (30,0.0323)
+    };
+    \addplot[color=azul, thin, dashed] coordinates {
+      (1,0.0052) (2,0.0510) (3,0.0433) (4,0.0346) (5,0.0286) (6,0.0643) (7,0.0305) (8,0.0353) (9,0.0454) (10,0.0423)
+      (11,0.0483) (12,0.0270) (13,0.0324) (14,0.0298) (15,0.0315) (16,0.0263) (17,0.0283) (18,0.0231) (19,0.0221) (20,0.0591)
+      (21,0.0247) (22,0.0303) (23,0.0241) (24,0.0190) (25,0.0287) (26,0.0256) (27,0.0234) (28,0.0185) (29,0.0369) (30,0.0304)
+    };
+    \legend{MT (s42),MT (s2026),MT (s7777),MT+MIM (s42),MT+MIM (s2026),MT+MIM (s7777)}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Curvas de $\mathcal{L}_{\text{pl}}$: picos até 1,3388 no Mean Teacher com ImageNet (laranja) vs.\ estabilidade abaixo de 0,0898 após SimMIM.}
+    \label{fig:curvas_pl}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
   \begin{tikzpicture}
-  \begin{axis}[compacto, ymin=-0.03, ymax=0.20, ytick={0,0.05,0.10,0.15,0.20},
-    xtick={1,2,3}, xticklabels={1 seed, 2 seeds, 3 seeds},
-    xmin=0.5, xmax=3.5,
-    xlabel={Número de seeds do modelo semissupervisionado},
-    title={Diferença pareada na imagem inteira (IC 95\%)}]
-  \addplot[
-    fill=azul,
-    error bars/.cd,
-    y dir=both, y explicit,
-    error bar style={black, thick}
-  ] table[x=x, y=y, y error plus=yp, y error minus=ym] {
-    x y yp ym
-    1 0.1175 0.0564 0.0515
-    2 0.0509 0.0673 0.0632
-    3 0.0675 0.0552 0.0515
+  \begin{axis}[
+    width=0.78\linewidth, height=3.8cm,
+    xmajorgrids, grid style={gray!22},
+    tick label style={font=\scriptsize, /pgf/number format/use comma},
+    label style={font=\scriptsize},
+    title style={font=\scriptsize\bfseries},
+    xmin=-0.06, xmax=0.17, ymin=0.4, ymax=6.6,
+    scaled x ticks=false,
+    xtick={-0.05, 0, 0.05, 0.10, 0.15},
+    xticklabels={$-0{,}05$, $0$, $0{,}05$, $0{,}10$, $0{,}15$},
+    ytick={1,2,3,4,5,6}, y dir=normal,
+    yticklabels={MT+MIM $-$ ResNet34,MT+MIM $-$ SegF+MIM,GLCM $-$ SegF,MT $-$ SegF,SegF $-$ ResNet34,MT $-$ ResNet34},
+    xlabel={Diferença pareada de IoU na cena inteira ($\Delta$, IC 95\% bootstrap)},
+    title={Comparações pareadas causais em 30 cenas (média de 3 \textit{seeds})}
+  ]
+  \draw[black, dashed, thin] (axis cs:0,0.4) -- (axis cs:0,6.6);
+  \addplot[only marks, mark=*, mark size=1.8pt, color=laranja,
+    error bars/.cd, x dir=both, x explicit, error bar style={color=laranja, thick}]
+    table[x=x, y=y, x error plus=xp, x error minus=xm] {
+    x y xp xm
+    0.0675 6 0.0552 0.0515
+    -0.0212 4 0.0168 0.0165
   };
-  \draw[black, dashed, thin] (axis cs:0.5,0) -- (axis cs:3.5,0);
+  \addplot[only marks, mark=*, mark size=1.8pt, color=azul,
+    error bars/.cd, x dir=both, x explicit, error bar style={color=azul, thick}]
+    table[x=x, y=y, x error plus=xp, x error minus=xm] {
+    x y xp xm
+    0.0886 5 0.0485 0.0440
+  };
+  \addplot[only marks, mark=*, mark size=1.8pt, color=gray!75!black,
+    error bars/.cd, x dir=both, x explicit, error bar style={color=gray!75!black, thick}]
+    table[x=x, y=y, x error plus=xp, x error minus=xm] {
+    x y xp xm
+    -0.0069 3 0.0222 0.0230
+  };
+  \addplot[only marks, mark=*, mark size=1.8pt, color=verde,
+    error bars/.cd, x dir=both, x explicit, error bar style={color=verde, thick}]
+    table[x=x, y=y, x error plus=xp, x error minus=xm] {
+    x y xp xm
+    0.0157 2 0.0159 0.0152
+    0.0839 1 0.0590 0.0567
+  };
   \end{axis}
   \end{tikzpicture}
-  \caption{Diferença pareada na imagem inteira com intervalos de confiança de 95\% (bootstrap). Com duas seeds o intervalo cruza o zero; com uma e com três, não.}
+  \caption{Diferenças pareadas na cena inteira (IC 95\% bootstrap em 30 cenas). Em laranja: o ganho aparente do Mean Teacher sobre ResNet34 (sup.) era confundido e reverte para $-0{,}0212$ contra o controle SegFormer-B2 (sup.) (azul). Em verde: após o pré-treino SimMIM, o Mean Teacher recupera ganho líquido positivo.}
   \label{fig:pareado}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}
-  \begin{axis}[compacto, ymin=0, ymax=0.90, ytick={0,0.2,0.4,0.6,0.8},
-    symbolic x coords={A1b s42,A1b s2026,A1b s7777,A3U s42,A3U s2026,A3U s7777},
-    xtick=data, xticklabel style={font=\tiny,rotate=20,anchor=east},
-    xlabel={Execução (modelo e seed)}, title={Desempenho por execução nos dois protocolos}]
-  \addplot[fill=azul] coordinates {
-    (A1b s42,0.5255) (A1b s2026,0.5767) (A1b s7777,0.6720)
-    (A3U s42,0.7864) (A3U s2026,0.7806) (A3U s7777,0.7631)};
-  \addplot[fill=verde] coordinates {
-    (A1b s42,0.5692) (A1b s2026,0.6301) (A1b s7777,0.5497)
-    (A3U s42,0.7005) (A3U s2026,0.5673) (A3U s7777,0.6836)};
-  \legend{Patch central, Imagem inteira}
-  \end{axis}
-  \end{tikzpicture}
-  \caption{Cada execução nos dois protocolos. No patch central o modelo semissupervisionado apresenta baixa variância; na imagem inteira, a dispersão aumenta.}
-  \label{fig:seeds}
-\end{figure}
-
-\textbf{Cenas extremas e inspeção qualitativa.} A Tabela~\ref{tab:extremos} lista as dez cenas de maior diferença absoluta (média de três seeds). Todas as cinco maiores derrotas do \texttt{A3Uv3} ocorrem em cenas com cobertura $\le 2{,}6\%$ de óleo; quatro das cinco maiores vitórias ocorrem em cenas com cobertura $\ge 2{,}9\%$. As Figuras~\ref{fig:qualitativo14} e~\ref{fig:qualitativo18} ilustram qualitativamente as imagens 14 (\texttt{00800.tif}, maior ganho: $+$0,5293) e 18 (\texttt{00927.tif}, maior cobertura de óleo: 9,0\% na cena). Os painéis foram gerados com inferência redimensionada para 768 pixels de lado apenas para visualização, sem substituir o IoU em resolução nativa.
-
-\begin{table}[t]
-  \caption{As dez cenas mais extremas da comparação pareada (média de três seeds; diferença = \texttt{A3Uv3} $-$ \texttt{A1b\_bal}).}
-  \label{tab:extremos}
-  \centering
-  \begin{tabular}{lcccc}
-    \toprule
-    Imagem & Diferença & \texttt{A3Uv3} & \texttt{A1b\_bal} & Óleo na cena \\
-    \midrule
-    14 & $+$0,5293 & 0,6891 & 0,1598 & 3,8\% \\
-    18 & $+$0,4011 & 0,5291 & 0,1280 & 9,0\% \\
-    9  & $+$0,2477 & 0,3927 & 0,1450 & 4,4\% \\
-    13 & $+$0,2279 & 0,8489 & 0,6210 & 2,5\% \\
-    20 & $+$0,1627 & 0,6895 & 0,5268 & 2,9\% \\
-    \midrule
-    5  & $-$0,2373 & 0,4049 & 0,6421 & 2,1\% \\
-    1  & $-$0,1662 & 0,4256 & 0,5918 & 2,1\% \\
-    28 & $-$0,1008 & 0,2478 & 0,3486 & 2,6\% \\
-    19 & $-$0,0733 & 0,3899 & 0,4632 & 2,0\% \\
-    24 & $-$0,0544 & 0,7180 & 0,7725 & 2,6\% \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{Figuras/detalhe_00800.png}
-  \caption{Cena \texttt{00800.tif} (imagem 14): 3,8\% de óleo na cena e 72,4\% no patch central de $128\times128$ px. Esquerda: referência; centro: supervisionado; direita: semissupervisionado.}
-  \label{fig:qualitativo14}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{Figuras/detalhe_00927.png}
-  \caption{Cena \texttt{00927.tif} (imagem 18, maior cobertura da validação): 9,0\% de óleo na cena e 62,5\% no patch central.}
-  \label{fig:qualitativo18}
+  \includegraphics[width=0.92\linewidth]{Figuras/fig5_qualitativo.png}
+  \caption{Comparação qualitativa em resolução nativa (\textit{seed} 42): cena estruturada (\texttt{00800.tif}), cena esparsa recuperada pelo GLCM+SimMIM (\texttt{01184.tif}) e cena esparsa com falsos positivos após remoção da banda \texttt{VH} (\texttt{00019.tif}).}
+  \label{fig:qualitativo}
 \end{figure}
 
 \FloatBarrier
 \section{Discussion}
 \label{sec:discussion}
 
-\textbf{A vantagem existe, mas não é confiável.} Os dois testes estatísticos respondem a perguntas distintas: o teste pareado confirma consistência cena a cena ($+$0,0675, $p = 0{,}0090$), enquanto o teste independente por seed indica que a reprodutibilidade em novos treinamentos não está estabelecida ($p \approx 0{,}26$). A razão entre o desvio das seeds (0,0725) e o ganho médio (0,0675) é de 1,07 --- uma variabilidade dessa ordem impede garantir melhoria em implantação real. A oscilação da diferença entre 1, 2 e 3 seeds (0,1175, 0,0509 e 0,0675) explica-se pela seed 2026, que caiu para 0,5673 frente a 0,7005 e 0,6836 das demais.
+\textbf{Desacoplamento arquitetura vs.\ Mean Teacher.} Comparando SegFormer-B2 (sup.) (0,6716) a ResNet34 (sup.) (0,5830), observamos que 100\% do ganho inicial de $+$0,0675 atribuído ao Mean Teacher vinha do codificador SegFormer-B2 sob amostragem balanceada ($+$0,0886, $p_{\text{boot}} < 0{,}0001$). Frente ao controle de mesma arquitetura (SegFormer-B2 (sup.)), o Mean Teacher com pesos ImageNet na verdade degradava o IoU em $-$0,0212 ($p_{\text{boot}} = 0{,}0162$) devido ao colapso da \textit{seed} 2026 (0,5673). O ganho líquido do aprendizado semissupervisionado só aparece quando o codificador é pré-treinado no domínio SAR: Mean Teacher + SimMIM supera SegFormer-B2 + SimMIM em $+$0,0157 ($p_{\text{boot}} = 0{,}0442$, 19/30 cenas).
 
-\textbf{O patch central não prevê o desempenho em cena completa.} O desvio entre seeds do \texttt{A3Uv3} salta de 0,0121 no patch central para 0,0725 na imagem inteira (fator de 6). A métrica de recorte inverte ainda o julgamento de estabilidade: no patch, \texttt{A3Uv3} parece mais estável que \texttt{A1b\_bal} (desvio de 0,0743); na cena completa, o supervisionado é quase duas vezes mais estável (0,0420 vs.\ 0,0725).
+\textbf{Estabilização via SimMIM.} No Mean Teacher com ImageNet, filtros treinados em imagens RGB naturais reagem de forma errática ao \textit{speckle} SAR; como a \textit{EMA} incorpora esses pesos ao professor, predições incorretas passam o filtro de incerteza e amplificam o erro num ciclo de \textit{confirmation bias}. Isso produziu quatro explosões na perda de pseudo-rótulo nas \textit{seeds} 2026 (época 3: $\mathcal{L}_{\text{pl}} = 0{,}3590$) e 7777 (épocas 5, 12 e 13: pico $\mathcal{L}_{\text{pl}} = 1{,}3388$, perda total 1,8006). O pré-treino SimMIM rompe esse ciclo antes que o primeiro pseudo-rótulo seja gerado, pois a reconstrução de blocos mascarados em 1.170 cenas SAR ensina invariância ao \textit{speckle} e continuidade espacial das manchas. Com \texttt{segformer\_b2\_mim.pth}, todas as execuções de Mean Teacher + SimMIM zeraram as explosões ($\max \mathcal{L}_{\text{pl}} = 0{,}0898$, redução de $14{,}9\times$), a \textit{seed} 2026 subiu de 0,5673 para 0,6541, o desvio entre \textit{seeds} caiu $5{,}1\times$ (para 0,0142), a razão desvio/ganho recuou de 1,07 para 0,17 e o teste independente por \textit{seed} atingiu significância ($t = 3{,}281$, $p = 0{,}0305$).
 
-\textbf{O decaimento da EMA só opera em faixa intermediária.} As três versões cobrem regimes distintos: na \texttt{v1} (janela de 1,7 épocas, resíduo de 0,0000014\%), o professor acompanha o aluno rápido demais e não o corrige; na \texttt{v2} (janela de 16,7 épocas, resíduo de 16,5\%), o professor retém pesos aleatórios iniciais até o fim e propaga ruído. Apenas na \texttt{v3} (3,3 épocas, resíduo de 0,0121\%) o professor permanece simultaneamente treinado e distinto do aluno. Em treinos dessa duração, recomenda-se calibrar $\alpha$ para janelas entre 2 e 5 épocas.
+\textbf{Trade-off físico do GLCM.} Substituir \texttt{[VH, VV]} por \texttt{[VV, Homogeneity, Variance]} reduziu o desvio entre \textit{seeds} em $3{,}6\times$ (0,0080), reduziu a taxa de falsos positivos nas 22 cenas $> 2{,}6\%$ de 1,27\% (SegFormer-B2 (sup.)) para 1,02\% (SegFormer-B2 + GLCM) e 0,87\% (Mean Teacher + SimMIM), e recuperou a cena 24 (\texttt{01184.tif}, 2,6\%) de 0,7180 para 0,8157 (Figura~\ref{fig:qualitativo}). Fisicamente, manchas maiores têm interior suficientemente extenso para que a homogeneidade $9\times9$ separe óleo de mar agitado e a variância delimite as bordas. Contudo, nas sete cenas mais esparsas ($\le 2{,}6\%$, como \texttt{00019.tif}), manchas estreitas perdem nitidez na suavização $9\times9$ e, sem a banda polarimétrica cruzada \texttt{VH} para desambiguar vento fraco de óleo fino, a taxa de falsos positivos subiu de 1,68\% para 2,68\%, reduzindo o IoU nesse estrato de 0,6250 para 0,5521.
 
-\textbf{O pipeline de dados superou o efeito do método.} O patch central fixo custava 18,4\% de desempenho relativo na mesma seed e 20,2\% na média replicada --- ganho maior do que o proporcionado pelo aprendizado semissupervisionado.
-
-\textbf{Perfil de acertos, erros e instabilidade de treino.} O \texttt{A3Uv3} destaca-se em manchas densas, como na imagem 14 (72,4\% de óleo no recorte central, onde elevou o IoU de 0,1598 para 0,6891, Figura~\ref{fig:qualitativo14}), mas perde em cenas esparsas ($\le 2{,}6\%$ de óleo) por falsos positivos. A dispersão entre seeds está ligada a explosões na perda de pseudo-rótulo observadas em duas das três execuções (uma na seed 2026 na época 3; duas na seed 7777, chegando a perda total de 1,8006; nenhuma na seed 42), fenômeno típico de viés de confirmação quando o filtro aceita predições confiantes e errôneas do professor.
-
-\textbf{Armadilhas de medição.} A Tabela~\ref{tab:reversoes} sintetiza oito conclusões intermediárias refutadas por auditoria empírica ao longo do estudo, incluindo casos com aparente significância estatística. O exemplo mais instrutivo foi a \textit{flag} de amostragem na linha de comando, inicialmente aceita pelo parser mas ignorada pelo carregador de dados: sem verificação direta dos patches, a perda caía e o IoU subia normalmente enquanto o experimento comparava configurações idênticas.
+\textbf{Armadilhas de avaliação e \textit{pipeline}.} A avaliação por \textit{patch} central inverteu a ordenação do fatorial inicial e ocultou um salto de $6\times$ no desvio do Mean Teacher com ImageNet (0,0122 no recorte vs.\ 0,0725 na cena inteira). A correção da amostragem de \textit{patches} rendeu $+$20,2\% relativo na ResNet34 (sup.), superando o efeito isolado do método semissupervisionado. Adicionalmente, a \textit{EMA} operou apenas em janela intermediária (2 a 5 épocas na \textit{EMA média}); janelas curtas ou longas falharam. A Tabela~\ref{tab:reversoes} resume seis hipóteses refutadas por nossa auditoria empírica ao longo da investigação.
 
 \begin{table}[t]
-  \caption{Conclusões intermediárias refutadas por verificação empírica, ilustrando a sensibilidade dos resultados ao pipeline e ao protocolo de avaliação.}
+  \caption{Principais conclusões intermediárias refutadas por verificação empírica durante o desenvolvimento.}
   \label{tab:reversoes}
   \centering
-  \small
-  \begin{tabular}{@{}p{5.4cm}p{6.8cm}@{}}
+  \scriptsize
+  \begin{tabular}{@{}p{4.8cm}p{8.4cm}@{}}
     \toprule
     Hipótese / leitura inicial & Verificação empírica \\
     \midrule
-    A \textit{flag} de amostragem altera o treino
-      & Aceita pelo parser e ignorada no carregamento; testes rodavam no pipeline antigo \\
-    Dataset prioriza alta fração de óleo
-      & Corte inferior em 2\%; mediana de 3,52\% e 73\% das cenas abaixo de 5\% \\
-    Teto de 0,48 por limitação do método
-      & 58,7\% dos patches centrais são vazios; correção eleva A1b a 0,5830 \\
-    Semissupervisionado não supera baseline
-      & Com pipeline corrigido, supera em $+$0,1175 na primeira seed \\
-    Ganho real é de $+$0,1175
-      & Valor de 1 seed; com 2 seeds cai para $+$0,0509 \\
-    Desvio entre seeds do A3U é $\approx 0{,}0446$
-      & Na imagem inteira em 3 seeds, o desvio é 0,0725 \\
-    Diferença de 0,0509 não difere de zero
-      & Com 3 seeds, sobe para $+$0,0675 ($p = 0{,}0090$, 20/30 vitórias) \\
-    Cena \texttt{00800} tem falha radiométrica
-      & Resolvida nas 3 seeds do \texttt{A3Uv3} (0,6891 vs.\ 0,1598) \\
+    A \textit{flag} de amostragem altera o treino & Aceita pelo parser e ignorada no carregador; testes rodavam no \textit{pipeline} antigo \\
+    Teto de 0,48 por limitação do método & 60\% dos \textit{patches} centrais de treino são vazios; amostragem balanceada eleva ResNet34 a 0,5830 \\
+    \textit{Patch} central reflete a cena inteira & Inverte o ranking arquitetural e subestima em $6\times$ a variância do Mean Teacher (0,0122 vs.\ 0,0725) \\
+    Ganho de $+$0,0675 vem do Mean Teacher & Controle SegFormer-B2 (sup.) atinge 0,6716; ganho era arquitetural e Mean Teacher perdia $-$0,0212 \\
+    GLCM reduz falsos positivos em toda cena & Reduz FPR em cenas $>2{,}6\%$ (0,87\%), mas sem \texttt{VH} eleva FPR em cenas esparsas (2,68\%) \\
+    Mean Teacher é instável por natureza & Pré-treino SimMIM zera explosões ($\max\mathcal{L}_{\text{pl}}$ cai $14{,}9\times$) e reduz desvio para 0,0142 ($p_{\text{seed}}=0{,}0305$) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -346,20 +437,14 @@ Os resultados são apresentados em três etapas: o fatorial supervisionado no pi
 \section{Limitations}
 \label{sec:limitations}
 
-\textbf{Confundimento entre método e codificador.} A comparação entre \texttt{A3Uv3} (SegFormer-B2) e \texttt{A1b\_bal} (ResNet34) não isola o efeito puro do aprendizado semissupervisionado, pois não foi treinado um baseline supervisionado de A2b sob amostragem balanceada. A diferença de 0,0675 responde à decisão prática de implantação (qual modelo entregar), mas não separa o ganho arquitetural do ganho do Mean Teacher. Treinar A2b balanceado (cerca de 45 min) fecha essa lacuna.
-
-\textbf{Ausência de conjunto de teste e seleção de \textit{checkpoint}.} Todas as métricas referem-se à mesma partição fixa de 30 imagens de validação, e a seleção de \textit{checkpoint} utilizou o IoU de patch central --- métrica que este trabalho demonstra não refletir fielmente a cena completa. Adicionalmente, o fatorial $2\times2$ inicial foi executado no pipeline antigo e o braço aleatório da ablação divergiu 0,0544 da referência anterior, não isolando totalmente o efeito da reimplementação do carregamento.
-
-\textbf{Escopo de dados e incerteza de rótulos.} As 685 imagens sem óleo e \textit{look-alikes} do Part~II \cite{trujillo2024part2} não foram incorporadas, privando o modelo da classe negativa fácil e favorecendo falsos positivos em cenas esparsas. Além disso, em 9 das 150 imagens (6\%), o retroespalhamento médio dentro da máscara supera o externo, indicando ruído residual nas anotações. Por fim, os experimentos de rótulo corrompido e \textit{domain shift} no litoral brasileiro de 2019 não foram executados, ficando condicionados às salvaguardas de avaliação estabelecidas neste trabalho.
+Três limitações permanecem em aberto: (1) ausência de um conjunto de teste externo independente e uso do IoU de \textit{patch} central como critério de seleção de \textit{checkpoint} durante o treino; (2) substituição da banda \texttt{VH} pelos canais GLCM em entrada de 3 canais (restando avaliar a concatenação de 4 canais \texttt{[VH, VV, Homogeneity, Variance]}) e ausência das 685 cenas negativas e \textit{look-alikes} do Part~II \cite{trujillo2024part2}; e (3) presença de ruído residual em 6\% das máscaras (9/150 cenas com retroespalhamento interno maior que o externo), além da validação pendente sob \textit{domain shift} no evento do litoral brasileiro de 2019.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Respondendo à pergunta de pesquisa: o modelo semissupervisionado supera o melhor baseline supervisionado em cena completa ($+$0,0675 de IoU, $p = 0{,}0090$, vencendo 20 de 30 cenas), mas essa vantagem não é reprodutível entre execuções, pois o desvio entre seeds (0,0725) iguala a magnitude do ganho.
+Respondendo às duas perguntas de pesquisa: \textbf{(Q1)} o Mean Teacher com inicialização ImageNet não supera o controle supervisionado de mesma arquitetura em cena inteira ($-0{,}0212$, $p = 0{,}0162$) e sofre com alta variância (0,0725); porém, quando estabilizado via SimMIM e GLCM (Mean Teacher + SimMIM, $0{,}6669 \pm 0{,}0142$), supera SegFormer-B2 + SimMIM em $+$0,0157 ($p = 0{,}0442$) e ResNet34 (sup.) em $+$0,0839 com reprodutibilidade estatística entre \textit{seeds} ($p_{\text{seed}} = 0{,}0305$). \textbf{(Q2)} A correção do \textit{pipeline} de amostragem responde pelo maior salto inicial ($+$20,2\% relativo na ResNet34), o SegFormer-B2 (sup.) eleva a média global para $0{,}6716 \pm 0{,}0287$, o GLCM reduz a variância supervisionada para 0,0080 (favorecendo cenas $>2{,}6\%$) e o SimMIM zera as explosões de pseudo-rótulo, comprimindo o desvio do Mean Teacher em $5{,}1\times$.
 
-Três conclusões metodológicas se destacam: (1) a avaliação por patch central não prediz o desempenho em cena inteira e inverte a leitura de estabilidade; (2) a distribuição de amostragem de patches custou até 20,2\% de desempenho relativo, superando o efeito do método de aprendizado; e (3) explosões no termo de pseudo-rótulo explicam a alta variância do Mean Teacher. Para operação geral, recomenda-se o modelo supervisionado \texttt{A1b\_bal} ($0{,}5830 \pm 0{,}0420$), reservando o \texttt{A3Uv3} apenas para cenários focados em manchas densas.
-
-Como trabalhos futuros, propõe-se treinar o controle supervisionado de A2b balanceado, incorporar os \textit{look-alikes} do Part~II para reduzir falsos positivos, avaliar em conjunto de teste externo (incluindo o derramamento do litoral brasileiro de 2019 sob \textit{domain shift}), aplicar mitigação contra explosões de pseudo-rótulo e reportar sistematicamente a dispersão entre seeds ao lado da média.
+Para operação geral em cenas mistas, recomendamos SegFormer-B2 (sup.) ($0{,}6716 \pm 0{,}0287$); para manchas estruturadas ($>2{,}6\%$, IoU de 0,6984) sob alta estabilidade, recomendamos Mean Teacher + SimMIM; e para menor variância puramente supervisionada, SegFormer-B2 + GLCM ($0{,}6648 \pm 0{,}0080$). Como próximos passos, propomos: (1) testar entrada de 4 canais combinando \texttt{VH} e GLCM; (2) incorporar as cenas negativas e \textit{look-alikes} do Part~II; (3) selecionar \textit{checkpoints} diretamente por amostragem estratificada em cena inteira; e (4) validar sob \textit{domain shift} em dados externos do litoral brasileiro de 2019.
 
 \bibliographystyle{plain}
 \bibliography{references}

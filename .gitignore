@@ -20,6 +20,18 @@ data/masks/
 *.tar.gz
 *.7z
 *.pdf
+!latex/main.pdf
+
+# Auxiliares de compilação LaTeX
+latex/*.aux
+latex/*.bbl
+latex/*.blg
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.fdb_latexmk
+latex/*.fls
+latex/*.synctex.gz
 
 .dvc/tmp
 .dvc/cache
