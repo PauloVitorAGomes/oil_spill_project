@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 
-ORIGEM = Path(sys.argv[1] if len(sys.argv) > 1 else r"D:/oil_data/extracted")
+ORIGEM = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw")
 LIMITE = int(sys.argv[2]) if len(sys.argv) > 2 else 150
 
 tifs = sorted(p for p in ORIGEM.rglob("*") if p.suffix.lower() in {".tif", ".tiff"})[:LIMITE]

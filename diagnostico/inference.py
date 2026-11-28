@@ -3,7 +3,7 @@
 Modo cena (evento 2019):
   python inference.py --mode scene \
       --ckpt runs/A3U/best_teacher.pt \
-      --scenes "D:/oil_spill_data/event_2019" \
+      --scenes "data/event_2019" \
       --out runs/pred_2019
 
 Modo patches (avaliação quantitativa):

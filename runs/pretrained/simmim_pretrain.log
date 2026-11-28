@@ -1,0 +1,66 @@
+01:12:41 | INFO | SimMIM Pool | unlabeled=1050 + train_unlabeled=120 = 1170 cenas | val=30 (fingerprint 814b38785946 excluido)
+01:12:42 | INFO | SimMIM Config | patch=128x128 | mask_patch=16x16 | mask_ratio=0.65 | epochs=30 | steps/epoch=60 | total_steps=1800
+01:12:57 | INFO | SimMIM epoch 01/30 | L1_masked 0.1162 | lr 0.000299 | 15.6s
+01:13:13 | INFO | SimMIM epoch 02/30 | L1_masked 0.0778 | lr 0.000297 | 15.6s
+01:13:29 | INFO | SimMIM epoch 03/30 | L1_masked 0.0625 | lr 0.000293 | 15.8s
+01:13:45 | INFO | SimMIM epoch 04/30 | L1_masked 0.0584 | lr 0.000287 | 16.2s
+01:14:01 | INFO | SimMIM epoch 05/30 | L1_masked 0.0546 | lr 0.000281 | 16.0s
+01:14:17 | INFO | SimMIM epoch 06/30 | L1_masked 0.0578 | lr 0.000272 | 15.9s
+01:14:33 | INFO | SimMIM epoch 07/30 | L1_masked 0.0510 | lr 0.000263 | 16.4s
+01:14:49 | INFO | SimMIM epoch 08/30 | L1_masked 0.0541 | lr 0.000252 | 16.1s
+01:15:06 | INFO | SimMIM epoch 09/30 | L1_masked 0.0555 | lr 0.000240 | 16.2s
+01:15:22 | INFO | SimMIM epoch 10/30 | L1_masked 0.0499 | lr 0.000228 | 16.2s
+01:15:38 | INFO | SimMIM epoch 11/30 | L1_masked 0.0482 | lr 0.000214 | 16.5s
+01:15:55 | INFO | SimMIM epoch 12/30 | L1_masked 0.0506 | lr 0.000200 | 16.3s
+01:16:11 | INFO | SimMIM epoch 13/30 | L1_masked 0.0484 | lr 0.000185 | 16.4s
+01:16:28 | INFO | SimMIM epoch 14/30 | L1_masked 0.0475 | lr 0.000170 | 16.4s
+01:16:44 | INFO | SimMIM epoch 15/30 | L1_masked 0.0461 | lr 0.000155 | 16.7s
+01:17:01 | INFO | SimMIM epoch 16/30 | L1_masked 0.0454 | lr 0.000140 | 16.4s
+01:17:17 | INFO | SimMIM epoch 17/30 | L1_masked 0.0463 | lr 0.000125 | 16.3s
+01:17:34 | INFO | SimMIM epoch 18/30 | L1_masked 0.0467 | lr 0.000110 | 16.5s
+01:17:50 | INFO | SimMIM epoch 19/30 | L1_masked 0.0451 | lr 0.000096 | 16.4s
+01:18:06 | INFO | SimMIM epoch 20/30 | L1_masked 0.0442 | lr 0.000083 | 16.4s
+01:18:23 | INFO | SimMIM epoch 21/30 | L1_masked 0.0406 | lr 0.000070 | 16.1s
+01:18:39 | INFO | SimMIM epoch 22/30 | L1_masked 0.0415 | lr 0.000058 | 16.3s
+01:18:56 | INFO | SimMIM epoch 23/30 | L1_masked 0.0441 | lr 0.000047 | 16.7s
+01:19:12 | INFO | SimMIM epoch 24/30 | L1_masked 0.0434 | lr 0.000038 | 16.1s
+01:19:28 | INFO | SimMIM epoch 25/30 | L1_masked 0.0418 | lr 0.000029 | 16.2s
+01:19:44 | INFO | SimMIM epoch 26/30 | L1_masked 0.0429 | lr 0.000023 | 16.1s
+01:20:00 | INFO | SimMIM epoch 27/30 | L1_masked 0.0415 | lr 0.000017 | 16.2s
+01:20:16 | INFO | SimMIM epoch 28/30 | L1_masked 0.0442 | lr 0.000013 | 16.2s
+01:20:33 | INFO | SimMIM epoch 29/30 | L1_masked 0.0417 | lr 0.000011 | 16.2s
+01:20:49 | INFO | SimMIM epoch 30/30 | L1_masked 0.0425 | lr 0.000010 | 16.2s
+01:20:49 | INFO | SimMIM concluído em 8.1 min | L1 inicial=0.1162 -> final=0.0425 (melhor=0.0406) | salvo em runs/pretrained/segformer_b2_mim.pth e segformer_b2_mim.pth
+02:14:29 | INFO | SimMIM Pool | unlabeled=1050 + train_unlabeled=120 = 1170 cenas | val=30 (fingerprint 814b38785946 excluido)
+02:14:29 | INFO | SimMIM Config | patch=128x128 | mask_patch=16x16 | mask_ratio=0.65 | epochs=30 | steps/epoch=60 | total_steps=1800
+02:14:46 | INFO | SimMIM epoch 01/30 | L1_masked 0.1109 | lr 0.000299 | 16.7s
+02:15:02 | INFO | SimMIM epoch 02/30 | L1_masked 0.0548 | lr 0.000297 | 15.9s
+02:15:18 | INFO | SimMIM epoch 03/30 | L1_masked 0.0489 | lr 0.000293 | 16.0s
+02:15:34 | INFO | SimMIM epoch 04/30 | L1_masked 0.0367 | lr 0.000287 | 16.2s
+02:15:51 | INFO | SimMIM epoch 05/30 | L1_masked 0.0437 | lr 0.000281 | 16.7s
+02:16:08 | INFO | SimMIM epoch 06/30 | L1_masked 0.0389 | lr 0.000272 | 16.8s
+02:16:24 | INFO | SimMIM epoch 07/30 | L1_masked 0.0355 | lr 0.000263 | 16.1s
+02:16:40 | INFO | SimMIM epoch 08/30 | L1_masked 0.0331 | lr 0.000252 | 16.0s
+02:16:57 | INFO | SimMIM epoch 09/30 | L1_masked 0.0294 | lr 0.000240 | 17.0s
+02:17:14 | INFO | SimMIM epoch 10/30 | L1_masked 0.0304 | lr 0.000228 | 17.1s
+02:17:31 | INFO | SimMIM epoch 11/30 | L1_masked 0.0265 | lr 0.000214 | 16.5s
+02:17:46 | INFO | SimMIM epoch 12/30 | L1_masked 0.0261 | lr 0.000200 | 15.6s
+02:18:02 | INFO | SimMIM epoch 13/30 | L1_masked 0.0293 | lr 0.000185 | 15.8s
+02:18:18 | INFO | SimMIM epoch 14/30 | L1_masked 0.0253 | lr 0.000170 | 15.9s
+02:18:34 | INFO | SimMIM epoch 15/30 | L1_masked 0.0245 | lr 0.000155 | 15.7s
+02:18:49 | INFO | SimMIM epoch 16/30 | L1_masked 0.0236 | lr 0.000140 | 15.7s
+02:19:05 | INFO | SimMIM epoch 17/30 | L1_masked 0.0255 | lr 0.000125 | 15.7s
+02:19:21 | INFO | SimMIM epoch 18/30 | L1_masked 0.0265 | lr 0.000110 | 15.7s
+02:19:37 | INFO | SimMIM epoch 19/30 | L1_masked 0.0254 | lr 0.000096 | 15.9s
+02:19:52 | INFO | SimMIM epoch 20/30 | L1_masked 0.0239 | lr 0.000083 | 15.8s
+02:20:08 | INFO | SimMIM epoch 21/30 | L1_masked 0.0221 | lr 0.000070 | 15.8s
+02:20:24 | INFO | SimMIM epoch 22/30 | L1_masked 0.0216 | lr 0.000058 | 16.1s
+02:20:40 | INFO | SimMIM epoch 23/30 | L1_masked 0.0233 | lr 0.000047 | 15.7s
+02:20:56 | INFO | SimMIM epoch 24/30 | L1_masked 0.0239 | lr 0.000038 | 15.7s
+02:21:12 | INFO | SimMIM epoch 25/30 | L1_masked 0.0221 | lr 0.000029 | 15.9s
+02:21:28 | INFO | SimMIM epoch 26/30 | L1_masked 0.0226 | lr 0.000023 | 15.9s
+02:21:44 | INFO | SimMIM epoch 27/30 | L1_masked 0.0230 | lr 0.000017 | 15.8s
+02:22:00 | INFO | SimMIM epoch 28/30 | L1_masked 0.0224 | lr 0.000013 | 16.4s
+02:22:16 | INFO | SimMIM epoch 29/30 | L1_masked 0.0217 | lr 0.000011 | 16.0s
+02:22:32 | INFO | SimMIM epoch 30/30 | L1_masked 0.0222 | lr 0.000010 | 16.3s
+02:22:32 | INFO | SimMIM concluído em 8.1 min | L1 inicial=0.1109 -> final=0.0222 (melhor=0.0216) | salvo em runs/pretrained/segformer_b2_mim.pth e segformer_b2_mim.pth

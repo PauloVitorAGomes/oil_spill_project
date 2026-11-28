@@ -1,0 +1,56 @@
+# Pipeline DVC para reprodução completa do trabalho a partir do dataset Zenodo:
+# Sentinel-1 SAR oil spill image dataset for train, validate, and test deep learning models (Part I)
+# URL oficial: https://zenodo.org/records/8346860
+#
+# Como usar com DVC:
+#   1. Extraia 01_Train_Val_Oil_Spill_images.7z e 01_Train_Val_Oil_Spill_mask.7z em data/raw/
+#      (ou defina export OIL_SPILL_DATA_DIR=/caminho/para/dados)
+#   2. Execute: dvc repro
+
+stages:
+  prepare_dataset:
+    cmd: python prepare_dataset.py --config config/ssl_v3.yaml
+    deps:
+      - prepare_dataset.py
+      - diagnostico/selected.txt
+      - config/ssl_v3.yaml
+    outs:
+      - data/ipicyt:
+          persist: true
+      - data/br_unlabeled:
+          persist: true
+
+  precompute_glcm:
+    cmd: python precompute_glcm.py --config config/ssl_v3.yaml --vv-band 2
+    deps:
+      - precompute_glcm.py
+      - data/ipicyt
+      - data/br_unlabeled
+    outs:
+      - data/processed_glcm:
+          persist: true
+
+  pretrain_simmim:
+    cmd: python pretrain_simmim.py --config config/ssl_v3.yaml --epochs 30 --samples-per-epoch 120 --batch-size 2 --patch-size 128 --mask-patch 16 --mask-ratio 0.65
+    deps:
+      - pretrain_simmim.py
+      - data/processed_glcm
+      - config/ssl_v3.yaml
+    outs:
+      - runs/pretrained/segformer_b2_mim.pth:
+          persist: true
+
+  train_and_eval_extensao_a2b:
+    cmd: python run_extensao_a2b.py --parallel 2 --threads 6
+    deps:
+      - run_extensao_a2b.py
+      - train_extensao_a2b.py
+      - avaliar_extensao_a2b.py
+      - runs/pretrained/segformer_b2_mim.pth
+      - data/processed_glcm
+      - data/ipicyt
+      - data/br_unlabeled
+    outs:
+      - per_image/extensao_a2b_iou_por_cena_e_seed.csv
+      - per_image/extensao_a2b_bootstrap_pareado.csv
+      - per_image/extensao_a2b_consolidado.json

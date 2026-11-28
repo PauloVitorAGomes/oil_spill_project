@@ -1,0 +1,80 @@
+04:17:42 | INFO | Dispositivo: cpu | AMP: False | stage: ssl | encoder: mit_b2 | in_channels: 3 | use_glcm: True | mim: runs/pretrained/segformer_b2_mim.pth
+04:17:42 | INFO | semente init 7777 | split_seed 42
+04:17:42 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+04:17:43 | INFO | amostragem | bal | p_positiva 0.50 | min_frac 0.02
+04:17:43 | INFO | SSL ativo com 1050 patches nao rotulados (525 batches)
+04:17:43 | INFO | Pesos SimMIM carregados de runs/pretrained/segformer_b2_mim.pth (epoca=30, L1=0.0222) | missing=0, unexpected=0
+04:17:43 | INFO | MC dropout | diferenca entre duas estimativas: 0.034768
+04:17:43 | INFO | SSL cfg | lam 1.00 | beta 0.50 | tau_u 0.25 | ema 0.9950
+04:17:43 | INFO | SSL cfg | 60 passos/epoca | warmup 100 passos (epoca 1.7) | total 1800
+04:17:43 | INFO | SSL cfg | janela da media movel: 200 passos (3.3 epocas)
+04:17:43 | INFO | SSL cfg | peso residual da inicializacao no professor ao final: 0.0121%
+04:17:43 | INFO | SSL cfg | residual dentro do limite (abaixo de 5%)
+04:17:43 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+04:18:43 | INFO | epoch 1/30 | loss 0.4141 | sup 0.4082 | pl 0.0052 | cons 0.0059 | cons_peso 0.0007 | frac_conf 0.000 | ent 0.8866 | ema_gap 0.001620 | ema_res 74.0261% | 59.5s
+04:18:44 | INFO |   val mIoU 0.1925 | {'fundo': 0.198, 'oleo': 0.187}
+04:18:44 | INFO | novo melhor IoU oleo 0.1868 — checkpoint salvo
+04:19:43 | INFO | epoch 2/30 | loss 0.3193 | sup 0.2631 | pl 0.0510 | cons 0.0129 | cons_peso 0.0053 | frac_conf 0.228 | ent 0.4017 | ema_gap 0.001808 | ema_res 54.7986% | 58.5s
+04:19:44 | INFO |   val mIoU 0.8032 | {'fundo': 0.94, 'oleo': 0.666}
+04:19:44 | INFO | novo melhor IoU oleo 0.6661 — checkpoint salvo
+04:20:42 | INFO | epoch 3/30 | loss 0.3831 | sup 0.3332 | pl 0.0433 | cons 0.0132 | cons_peso 0.0066 | frac_conf 0.351 | ent 0.3470 | ema_gap 0.001737 | ema_res 40.5653% | 58.4s
+04:20:43 | INFO |   val mIoU 0.8636 | {'fundo': 0.952, 'oleo': 0.776}
+04:20:43 | INFO | novo melhor IoU oleo 0.7757 — checkpoint salvo
+04:21:41 | INFO | epoch 4/30 | loss 0.3347 | sup 0.2941 | pl 0.0346 | cons 0.0121 | cons_peso 0.0060 | frac_conf 0.711 | ent 0.1961 | ema_gap 0.001556 | ema_res 30.0289% | 58.2s
+04:21:42 | INFO |   val mIoU 0.8245 | {'fundo': 0.946, 'oleo': 0.703}
+04:22:40 | INFO | epoch 5/30 | loss 0.3484 | sup 0.3138 | pl 0.0286 | cons 0.0121 | cons_peso 0.0060 | frac_conf 0.721 | ent 0.2007 | ema_gap 0.001316 | ema_res 22.2292% | 57.9s
+04:22:41 | INFO |   val mIoU 0.7907 | {'fundo': 0.935, 'oleo': 0.646}
+04:23:40 | INFO | epoch 6/30 | loss 0.2869 | sup 0.2119 | pl 0.0643 | cons 0.0213 | cons_peso 0.0107 | frac_conf 0.775 | ent 0.1351 | ema_gap 0.001120 | ema_res 16.4554% | 58.4s
+04:23:41 | INFO |   val mIoU 0.8170 | {'fundo': 0.944, 'oleo': 0.69}
+04:24:39 | INFO | epoch 7/30 | loss 0.3817 | sup 0.3427 | pl 0.0305 | cons 0.0170 | cons_peso 0.0085 | frac_conf 0.771 | ent 0.1436 | ema_gap 0.000982 | ema_res 12.1813% | 58.3s
+04:24:40 | INFO |   val mIoU 0.8023 | {'fundo': 0.939, 'oleo': 0.665}
+04:25:38 | INFO | epoch 8/30 | loss 0.2614 | sup 0.2159 | pl 0.0353 | cons 0.0204 | cons_peso 0.0102 | frac_conf 0.650 | ent 0.2217 | ema_gap 0.000857 | ema_res 9.0173% | 58.3s
+04:25:39 | INFO |   val mIoU 0.8399 | {'fundo': 0.949, 'oleo': 0.73}
+04:26:37 | INFO | epoch 9/30 | loss 0.3126 | sup 0.2574 | pl 0.0454 | cons 0.0194 | cons_peso 0.0097 | frac_conf 0.506 | ent 0.2913 | ema_gap 0.000774 | ema_res 6.6752% | 58.3s
+04:26:38 | INFO |   val mIoU 0.8119 | {'fundo': 0.937, 'oleo': 0.687}
+04:27:36 | INFO | epoch 10/30 | loss 0.3120 | sup 0.2603 | pl 0.0423 | cons 0.0187 | cons_peso 0.0093 | frac_conf 0.341 | ent 0.3885 | ema_gap 0.000720 | ema_res 4.9414% | 58.2s
+04:27:37 | INFO |   val mIoU 0.8401 | {'fundo': 0.948, 'oleo': 0.732}
+04:28:36 | INFO | epoch 11/30 | loss 0.3421 | sup 0.2844 | pl 0.0483 | cons 0.0189 | cons_peso 0.0094 | frac_conf 0.379 | ent 0.4241 | ema_gap 0.000715 | ema_res 3.6579% | 58.5s
+04:28:37 | INFO |   val mIoU 0.8622 | {'fundo': 0.954, 'oleo': 0.77}
+04:29:37 | INFO | epoch 12/30 | loss 0.3265 | sup 0.2914 | pl 0.0270 | cons 0.0162 | cons_peso 0.0081 | frac_conf 0.783 | ent 0.1219 | ema_gap 0.000724 | ema_res 2.7078% | 59.7s
+04:29:38 | INFO |   val mIoU 0.8462 | {'fundo': 0.946, 'oleo': 0.746}
+04:30:36 | INFO | epoch 13/30 | loss 0.2483 | sup 0.2066 | pl 0.0324 | cons 0.0186 | cons_peso 0.0093 | frac_conf 0.785 | ent 0.1229 | ema_gap 0.000719 | ema_res 2.0045% | 58.5s
+04:30:37 | INFO |   val mIoU 0.8377 | {'fundo': 0.943, 'oleo': 0.732}
+04:31:35 | INFO | epoch 14/30 | loss 0.3526 | sup 0.3135 | pl 0.0298 | cons 0.0186 | cons_peso 0.0093 | frac_conf 0.779 | ent 0.1343 | ema_gap 0.000715 | ema_res 1.4838% | 58.2s
+04:31:36 | INFO |   val mIoU 0.8515 | {'fundo': 0.952, 'oleo': 0.751}
+04:32:34 | INFO | epoch 15/30 | loss 0.3122 | sup 0.2720 | pl 0.0315 | cons 0.0174 | cons_peso 0.0087 | frac_conf 0.771 | ent 0.1396 | ema_gap 0.000726 | ema_res 1.0984% | 58.1s
+04:32:35 | INFO |   val mIoU 0.8493 | {'fundo': 0.952, 'oleo': 0.747}
+04:33:33 | INFO | epoch 16/30 | loss 0.3718 | sup 0.3372 | pl 0.0263 | cons 0.0167 | cons_peso 0.0083 | frac_conf 0.798 | ent 0.0969 | ema_gap 0.000657 | ema_res 0.8131% | 58.4s
+04:33:34 | INFO |   val mIoU 0.8422 | {'fundo': 0.95, 'oleo': 0.734}
+04:34:33 | INFO | epoch 17/30 | loss 0.3451 | sup 0.3085 | pl 0.0283 | cons 0.0165 | cons_peso 0.0083 | frac_conf 0.807 | ent 0.0891 | ema_gap 0.000639 | ema_res 0.6019% | 58.6s
+04:34:34 | INFO |   val mIoU 0.8002 | {'fundo': 0.936, 'oleo': 0.665}
+04:35:32 | INFO | epoch 18/30 | loss 0.2959 | sup 0.2658 | pl 0.0231 | cons 0.0140 | cons_peso 0.0070 | frac_conf 0.774 | ent 0.1377 | ema_gap 0.000632 | ema_res 0.4456% | 58.1s
+04:35:33 | INFO |   val mIoU 0.8442 | {'fundo': 0.948, 'oleo': 0.741}
+04:36:31 | INFO | epoch 19/30 | loss 0.2365 | sup 0.2074 | pl 0.0221 | cons 0.0140 | cons_peso 0.0070 | frac_conf 0.747 | ent 0.1608 | ema_gap 0.000562 | ema_res 0.3298% | 57.9s
+04:36:32 | INFO |   val mIoU 0.8660 | {'fundo': 0.952, 'oleo': 0.78}
+04:36:32 | INFO | novo melhor IoU oleo 0.7797 — checkpoint salvo
+04:37:30 | INFO | epoch 20/30 | loss 0.3002 | sup 0.2285 | pl 0.0591 | cons 0.0251 | cons_peso 0.0126 | frac_conf 0.517 | ent 0.2856 | ema_gap 0.000742 | ema_res 0.2442% | 58.2s
+04:37:31 | INFO |   val mIoU 0.8671 | {'fundo': 0.954, 'oleo': 0.78}
+04:37:31 | INFO | novo melhor IoU oleo 0.7805 — checkpoint salvo
+04:38:30 | INFO | epoch 21/30 | loss 0.2463 | sup 0.2137 | pl 0.0247 | cons 0.0157 | cons_peso 0.0078 | frac_conf 0.747 | ent 0.1430 | ema_gap 0.000732 | ema_res 0.1808% | 58.9s
+04:38:31 | INFO |   val mIoU 0.8764 | {'fundo': 0.96, 'oleo': 0.792}
+04:38:31 | INFO | novo melhor IoU oleo 0.7923 — checkpoint salvo
+04:39:30 | INFO | epoch 22/30 | loss 0.2883 | sup 0.2491 | pl 0.0303 | cons 0.0179 | cons_peso 0.0090 | frac_conf 0.776 | ent 0.1225 | ema_gap 0.000720 | ema_res 0.1338% | 58.2s
+04:39:31 | INFO |   val mIoU 0.8745 | {'fundo': 0.958, 'oleo': 0.791}
+04:40:30 | INFO | epoch 23/30 | loss 0.2401 | sup 0.2082 | pl 0.0241 | cons 0.0157 | cons_peso 0.0078 | frac_conf 0.765 | ent 0.1412 | ema_gap 0.000644 | ema_res 0.0990% | 59.6s
+04:40:31 | INFO |   val mIoU 0.8713 | {'fundo': 0.958, 'oleo': 0.785}
+04:41:30 | INFO | epoch 24/30 | loss 0.2720 | sup 0.2465 | pl 0.0190 | cons 0.0128 | cons_peso 0.0064 | frac_conf 0.797 | ent 0.1041 | ema_gap 0.000608 | ema_res 0.0733% | 58.7s
+04:41:31 | INFO |   val mIoU 0.8720 | {'fundo': 0.959, 'oleo': 0.785}
+04:42:29 | INFO | epoch 25/30 | loss 0.2467 | sup 0.2094 | pl 0.0287 | cons 0.0173 | cons_peso 0.0087 | frac_conf 0.788 | ent 0.1158 | ema_gap 0.000564 | ema_res 0.0543% | 58.5s
+04:42:30 | INFO |   val mIoU 0.7810 | {'fundo': 0.917, 'oleo': 0.645}
+04:43:29 | INFO | epoch 26/30 | loss 0.3265 | sup 0.2924 | pl 0.0256 | cons 0.0169 | cons_peso 0.0085 | frac_conf 0.739 | ent 0.1593 | ema_gap 0.000525 | ema_res 0.0402% | 58.4s
+04:43:30 | INFO |   val mIoU 0.8680 | {'fundo': 0.955, 'oleo': 0.781}
+04:44:28 | INFO | epoch 27/30 | loss 0.3028 | sup 0.2723 | pl 0.0234 | cons 0.0143 | cons_peso 0.0072 | frac_conf 0.802 | ent 0.0950 | ema_gap 0.000658 | ema_res 0.0297% | 58.1s
+04:44:29 | INFO |   val mIoU 0.7679 | {'fundo': 0.93, 'oleo': 0.605}
+04:45:27 | INFO | epoch 28/30 | loss 0.3181 | sup 0.2937 | pl 0.0185 | cons 0.0116 | cons_peso 0.0058 | frac_conf 0.822 | ent 0.0759 | ema_gap 0.003792 | ema_res 0.0220% | 58.0s
+04:45:28 | INFO |   val mIoU 0.8152 | {'fundo': 0.941, 'oleo': 0.689}
+04:46:26 | INFO | epoch 29/30 | loss 0.3309 | sup 0.2828 | pl 0.0369 | cons 0.0225 | cons_peso 0.0112 | frac_conf 0.762 | ent 0.1321 | ema_gap 0.003028 | ema_res 0.0163% | 58.3s
+04:46:27 | INFO |   val mIoU 0.8422 | {'fundo': 0.948, 'oleo': 0.736}
+04:47:25 | INFO | epoch 30/30 | loss 0.3201 | sup 0.2806 | pl 0.0304 | cons 0.0181 | cons_peso 0.0090 | frac_conf 0.657 | ent 0.1890 | ema_gap 0.002350 | ema_res 0.0121% | 58.2s
+04:47:26 | INFO |   val mIoU 0.8114 | {'fundo': 0.935, 'oleo': 0.688}
+04:47:26 | INFO | Concluído em 29.7 min. Melhor IoU oleo (centro): 0.7923 | run: runs/A3Uv3_mim_s7777

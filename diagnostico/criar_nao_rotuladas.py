@@ -2,9 +2,9 @@
 import os
 from pathlib import Path
 
-EXTRAIDAS = Path(r"D:/oil_data/01_Train_Val_Oil_Spill_images/Oil")
+EXTRAIDAS = Path("data/raw/01_Train_Val_Oil_Spill_images/Oil")
 SELECIONADOS = Path("selected.txt")
-DESTINO = Path(r"D:/oil_data/unlabeled_ipicyt")
+DESTINO = Path("data/br_unlabeled")
 
 selecionados = {Path(l.strip()).stem
                 for l in SELECIONADOS.read_text(encoding="utf-8").splitlines()

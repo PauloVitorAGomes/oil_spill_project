@@ -1,8 +1,10 @@
 ﻿seed: 42
 
 paths:
+  raw_data_root: "data/raw"
   sar_root: "data/ipicyt"
-  br_unlabeled_root: D:/oil_data/unlabeled_ipicyt
+  br_unlabeled_root: "data/br_unlabeled"
+  glcm_root: "data/processed_glcm"
   runs_dir: "runs"
 
 data:

@@ -1,0 +1,428 @@
+{
+  "protocolo": {
+    "val_scenes": 30,
+    "fingerprint": "814b38785946",
+    "seeds": [
+      42,
+      2026,
+      7777
+    ],
+    "n_bootstrap": 10000,
+    "bootstrap_seed": 42,
+    "sparse_threshold_pct": 2.6,
+    "n_sparse_scenes": 7,
+    "n_dense_scenes": 23
+  },
+  "resumo_grupos": {
+    "A1b_bal": {
+      "runs": [
+        "A1b_bal",
+        "A1b_bal_s2026",
+        "A1b_bal_s7777"
+      ],
+      "epocas_best": [
+        19,
+        16,
+        9
+      ],
+      "seed_means_full": [
+        0.5692,
+        0.6301,
+        0.5497
+      ],
+      "mean_full": 0.583,
+      "std_full": 0.042,
+      "seed_means_center": [
+        0.5565,
+        0.5767,
+        0.672
+      ],
+      "mean_center": 0.6017,
+      "std_center": 0.0617,
+      "mean_sparse_le_2.6pct": 0.6034,
+      "mean_dense_gt_2.6pct": 0.5768,
+      "n_sparse": 7,
+      "n_dense": 23
+    },
+    "A3Uv3": {
+      "runs": [
+        "A3Uv3_s2026",
+        "A3Uv3_s42",
+        "A3Uv3_s7777"
+      ],
+      "epocas_best": [
+        22,
+        27,
+        26
+      ],
+      "seed_means_full": [
+        0.5673,
+        0.7005,
+        0.6836
+      ],
+      "mean_full": 0.6505,
+      "std_full": 0.0725,
+      "seed_means_center": [
+        0.7806,
+        0.7864,
+        0.7631
+      ],
+      "mean_center": 0.7767,
+      "std_center": 0.0122,
+      "mean_sparse_le_2.6pct": 0.5596,
+      "mean_dense_gt_2.6pct": 0.6781,
+      "n_sparse": 7,
+      "n_dense": 23
+    },
+    "A2b_bal": {
+      "runs": [
+        "A2b_bal_s2026",
+        "A2b_bal_s42",
+        "A2b_bal_s7777"
+      ],
+      "epocas_best": [
+        17,
+        29,
+        17
+      ],
+      "seed_means_full": [
+        0.6389,
+        0.6925,
+        0.6834
+      ],
+      "mean_full": 0.6716,
+      "std_full": 0.0287,
+      "seed_means_center": [
+        0.8065,
+        0.7841,
+        0.7751
+      ],
+      "mean_center": 0.7886,
+      "std_center": 0.0161,
+      "mean_sparse_le_2.6pct": 0.625,
+      "mean_dense_gt_2.6pct": 0.6858,
+      "n_sparse": 7,
+      "n_dense": 23
+    },
+    "A2b_bal_glcm": {
+      "runs": [
+        "A2b_bal_glcm_s2026",
+        "A2b_bal_glcm_s42",
+        "A2b_bal_glcm_s7777"
+      ],
+      "epocas_best": [
+        24,
+        26,
+        15
+      ],
+      "seed_means_full": [
+        0.66,
+        0.674,
+        0.6604
+      ],
+      "mean_full": 0.6648,
+      "std_full": 0.008,
+      "seed_means_center": [
+        0.8083,
+        0.7869,
+        0.815
+      ],
+      "mean_center": 0.8034,
+      "std_center": 0.0147,
+      "mean_sparse_le_2.6pct": 0.5521,
+      "mean_dense_gt_2.6pct": 0.699,
+      "n_sparse": 7,
+      "n_dense": 23
+    },
+    "A2b_bal_mim": {
+      "runs": [
+        "A2b_bal_mim_s2026",
+        "A2b_bal_mim_s42",
+        "A2b_bal_mim_s7777"
+      ],
+      "epocas_best": [
+        6,
+        12,
+        13
+      ],
+      "seed_means_full": [
+        0.649,
+        0.6597,
+        0.645
+      ],
+      "mean_full": 0.6512,
+      "std_full": 0.0076,
+      "seed_means_center": [
+        0.8079,
+        0.7767,
+        0.79
+      ],
+      "mean_center": 0.7915,
+      "std_center": 0.0157,
+      "mean_sparse_le_2.6pct": 0.5452,
+      "mean_dense_gt_2.6pct": 0.6834,
+      "n_sparse": 7,
+      "n_dense": 23
+    },
+    "A3Uv3_mim": {
+      "runs": [
+        "A3Uv3_mim_s2026",
+        "A3Uv3_mim_s42",
+        "A3Uv3_mim_s7777"
+      ],
+      "epocas_best": [
+        4,
+        14,
+        21
+      ],
+      "seed_means_full": [
+        0.6541,
+        0.6645,
+        0.6822
+      ],
+      "mean_full": 0.6669,
+      "std_full": 0.0142,
+      "seed_means_center": [
+        0.8068,
+        0.8141,
+        0.7923
+      ],
+      "mean_center": 0.8044,
+      "std_center": 0.0111,
+      "mean_sparse_le_2.6pct": 0.5467,
+      "mean_dense_gt_2.6pct": 0.7035,
+      "n_sparse": 7,
+      "n_dense": 23
+    }
+  },
+  "comparacoes_pareadas": [
+    {
+      "comparacao": "A3Uv3 vs A1b_bal",
+      "grupo_a": "A3Uv3",
+      "grupo_b": "A1b_bal",
+      "diferenca_media": 0.06746842044115303,
+      "desvio_entre_imagens": 0.15226433963414002,
+      "ic95_lo": 0.016023173087935237,
+      "ic95_hi": 0.12269860721923072,
+      "p_bootstrap": 0.009,
+      "t_pareado": 2.4269619454991886,
+      "p_t_pareado": 0.021669515324933514,
+      "se_indep_seeds": 0.04836877256161141,
+      "t_indep_seeds": 1.3948755957206218,
+      "p_indep_seeds": 0.23552310679390792,
+      "vitorias_a": 20,
+      "vitorias_b": 10,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal vs A1b_bal",
+      "grupo_a": "A2b_bal",
+      "grupo_b": "A1b_bal",
+      "diferenca_media": 0.08864682774571597,
+      "desvio_entre_imagens": 0.13234290536375085,
+      "ic95_lo": 0.044648514986688086,
+      "ic95_hi": 0.13717315090667345,
+      "p_bootstrap": 0.0,
+      "t_pareado": 3.6687926016246077,
+      "p_t_pareado": 0.0009753221162088653,
+      "se_indep_seeds": 0.029342568493428516,
+      "t_indep_seeds": 3.0210997979119982,
+      "p_indep_seeds": 0.03912093627313478,
+      "vitorias_a": 25,
+      "vitorias_b": 5,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A3Uv3 vs A2b_bal",
+      "grupo_a": "A3Uv3",
+      "grupo_b": "A2b_bal",
+      "diferenca_media": -0.021178407304562944,
+      "desvio_entre_imagens": 0.04738566248686386,
+      "ic95_lo": -0.03766531010804043,
+      "ic95_hi": -0.004392077413934632,
+      "p_bootstrap": 0.0162,
+      "t_pareado": -2.4479749367136105,
+      "p_t_pareado": 0.020654183060430088,
+      "se_indep_seeds": 0.04502111125438122,
+      "t_indep_seeds": -0.47041058548953324,
+      "p_indep_seeds": 0.6625650393007326,
+      "vitorias_a": 8,
+      "vitorias_b": 22,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal_glcm vs A2b_bal",
+      "grupo_a": "A2b_bal_glcm",
+      "grupo_b": "A2b_bal",
+      "diferenca_media": -0.006864721354075827,
+      "desvio_entre_imagens": 0.06393632095787392,
+      "ic95_lo": -0.029864987088768124,
+      "ic95_hi": 0.015324558953424341,
+      "p_bootstrap": 0.5608,
+      "t_pareado": -0.5880793077055663,
+      "p_t_pareado": 0.5610312806148303,
+      "se_indep_seeds": 0.017184813052679812,
+      "t_indep_seeds": -0.39946441855560805,
+      "p_indep_seeds": 0.709961477688727,
+      "vitorias_a": 15,
+      "vitorias_b": 15,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal_glcm vs A1b_bal",
+      "grupo_a": "A2b_bal_glcm",
+      "grupo_b": "A1b_bal",
+      "diferenca_media": 0.08178210639164014,
+      "desvio_entre_imagens": 0.15898978474956307,
+      "ic95_lo": 0.026956210265280008,
+      "ic95_hi": 0.13876672595418046,
+      "p_bootstrap": 0.003,
+      "t_pareado": 2.817407705881672,
+      "p_t_pareado": 0.00862554005959161,
+      "se_indep_seeds": 0.024656753642624492,
+      "t_indep_seeds": 3.316823762649044,
+      "p_indep_seeds": 0.02946583694260214,
+      "vitorias_a": 22,
+      "vitorias_b": 8,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal_mim vs A2b_bal_glcm",
+      "grupo_a": "A2b_bal_mim",
+      "grupo_b": "A2b_bal_glcm",
+      "diferenca_media": -0.01357040876216712,
+      "desvio_entre_imagens": 0.02574077901619664,
+      "ic95_lo": -0.022803708508454774,
+      "ic95_hi": -0.004662272715731417,
+      "p_bootstrap": 0.0026,
+      "t_pareado": -2.8875656750434024,
+      "p_t_pareado": 0.007265254628701999,
+      "se_indep_seeds": 0.006360575909235186,
+      "t_indep_seeds": -2.1335188756200134,
+      "p_indep_seeds": 0.09981216919462607,
+      "vitorias_a": 9,
+      "vitorias_b": 21,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal_mim vs A2b_bal",
+      "grupo_a": "A2b_bal_mim",
+      "grupo_b": "A2b_bal",
+      "diferenca_media": -0.02043513011624295,
+      "desvio_entre_imagens": 0.06037162993509314,
+      "ic95_lo": -0.04211935690267048,
+      "ic95_hi": -0.00017527729718068793,
+      "p_bootstrap": 0.048,
+      "t_pareado": -1.8539803782427335,
+      "p_t_pareado": 0.07393886342699403,
+      "se_indep_seeds": 0.017131484217533834,
+      "t_indep_seeds": -1.192840611867575,
+      "p_indep_seeds": 0.29885061104208677,
+      "vitorias_a": 10,
+      "vitorias_b": 20,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A2b_bal_mim vs A1b_bal",
+      "grupo_a": "A2b_bal_mim",
+      "grupo_b": "A1b_bal",
+      "diferenca_media": 0.06821169762947302,
+      "desvio_entre_imagens": 0.16230739621655058,
+      "ic95_lo": 0.013004806703463186,
+      "ic95_hi": 0.12638791860947796,
+      "p_bootstrap": 0.016,
+      "t_pareado": 2.301872024829778,
+      "p_t_pareado": 0.028717517493329587,
+      "se_indep_seeds": 0.024619615188567274,
+      "t_indep_seeds": 2.77062403725745,
+      "p_indep_seeds": 0.050298845667632174,
+      "vitorias_a": 23,
+      "vitorias_b": 7,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A3Uv3_mim vs A3Uv3",
+      "grupo_a": "A3Uv3_mim",
+      "grupo_b": "A3Uv3",
+      "diferenca_media": 0.016458389497452444,
+      "desvio_entre_imagens": 0.06373693924885603,
+      "ic95_lo": -0.006597143320274737,
+      "ic95_hi": 0.03867825109141155,
+      "p_bootstrap": 0.1592,
+      "t_pareado": 1.4143495583877785,
+      "p_t_pareado": 0.16790655505640026,
+      "se_indep_seeds": 0.042660925209643555,
+      "t_indep_seeds": 0.3857954185609656,
+      "p_indep_seeds": 0.7192883789734736,
+      "vitorias_a": 20,
+      "vitorias_b": 10,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A3Uv3_mim vs A2b_bal_mim",
+      "grupo_a": "A3Uv3_mim",
+      "grupo_b": "A2b_bal_mim",
+      "diferenca_media": 0.01571511230913245,
+      "desvio_entre_imagens": 0.044268420896702486,
+      "ic95_lo": 0.0005178926369476535,
+      "ic95_hi": 0.0315685649725316,
+      "p_bootstrap": 0.0442,
+      "t_pareado": 1.9443931658470581,
+      "p_t_pareado": 0.06160504886236416,
+      "se_indep_seeds": 0.009302786284712783,
+      "t_indep_seeds": 1.6892909100746427,
+      "p_indep_seeds": 0.16643122532240764,
+      "vitorias_a": 19,
+      "vitorias_b": 11,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A3Uv3_mim vs A2b_bal",
+      "grupo_a": "A3Uv3_mim",
+      "grupo_b": "A2b_bal",
+      "diferenca_media": -0.004720017807110498,
+      "desvio_entre_imagens": 0.07777157102148795,
+      "ic95_lo": -0.032482934087095114,
+      "ic95_hi": 0.02246498187890569,
+      "p_bootstrap": 0.7338,
+      "t_pareado": -0.3324171275987458,
+      "p_t_pareado": 0.7419652512447709,
+      "se_indep_seeds": 0.018477085982845122,
+      "t_indep_seeds": -0.25545250000420283,
+      "p_indep_seeds": 0.810971431265609,
+      "vitorias_a": 13,
+      "vitorias_b": 17,
+      "empates": 0,
+      "n_cenas": 30
+    },
+    {
+      "comparacao": "A3Uv3_mim vs A1b_bal",
+      "grupo_a": "A3Uv3_mim",
+      "grupo_b": "A1b_bal",
+      "diferenca_media": 0.08392680993860548,
+      "desvio_entre_imagens": 0.16527481141825742,
+      "ic95_lo": 0.02722663112076587,
+      "ic95_hi": 0.14296978538207575,
+      "p_bootstrap": 0.0034,
+      "t_pareado": 2.78134378665187,
+      "p_t_pareado": 0.0094147179038677,
+      "se_indep_seeds": 0.025574213711372893,
+      "t_indep_seeds": 3.281696590393435,
+      "p_indep_seeds": 0.03045212696896398,
+      "vitorias_a": 23,
+      "vitorias_b": 7,
+      "empates": 0,
+      "n_cenas": 30
+    }
+  ]
+}

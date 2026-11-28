@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 PROJETO = Path(__file__).resolve().parent
-IMG_ORIGEM = Path(r"D:/oil_data/extracted")
+IMG_ORIGEM = Path("data/raw/01_Train_Val_Oil_Spill_images/Oil")
 MSK_ORIGEM = PROJETO / "data" / "masks"
 DESTINO = PROJETO / "data" / "ipicyt"
 LISTA = PROJETO / "selected.txt"

@@ -6,7 +6,7 @@ from pathlib import Path
 from data import discover_pairs, split_by_image
 from utils.common import load_config
 
-RAIZ_ORIG = Path(r"D:/oil_data/extracted")
+RAIZ_ORIG = Path("data/raw")
 
 cfg = load_config("config/default.yaml")
 pares = discover_pairs(cfg["paths"]["sar_root"])

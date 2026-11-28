@@ -2,9 +2,9 @@
 from pathlib import Path
 
 CANDIDATOS = [
-    Path(r"D:/oil_data/extracted"),
-    Path(r"D:/oil_data"),
-    Path(r"C:/DL/oil_spill_project"),
+    Path("data/raw"),
+    Path("data/ipicyt"),
+    Path("data/br_unlabeled"),
 ]
 
 selecionados = {Path(l.strip()).stem

@@ -1,0 +1,49 @@
+data:
+  bands:
+  - 1
+  - 2
+  - 3
+  class_names:
+  - fundo
+  - oleo
+  db_max: 10.0
+  db_min: -45.0
+  glcm_dir: data/processed_glcm
+  ignore_index: 255
+  input_scale: db
+  mask_mode: index
+  num_classes: 2
+  p_positiva: 0.5
+  patch_size: 128
+  use_glcm: true
+  val_fraction: 0.2
+model:
+  decoder: deeplabv3plus
+  dropout: 0.15
+  encoder: mit_b2
+  encoder_weights: imagenet
+  in_channels: 3
+  num_classes: 2
+  pretrained_mim: runs/pretrained/segformer_b2_mim.pth
+paths:
+  br_unlabeled_root: data/br_unlabeled
+  runs_dir: runs
+  sar_root: data/ipicyt
+seed: 2026
+ssl:
+  T_eval: 16
+  T_train: 8
+  beta: 0.5
+  conf_thr_warmup: 0.95
+  ema_decay: 0.995
+  lam: 1.0
+  tau_u: 0.25
+  warmup_steps: 100
+train:
+  amp: true
+  batch_size: 2
+  epochs: 30
+  grad_clip: 1.0
+  lr: 0.0003
+  num_workers: 0
+  weight_decay: 0.0001
