@@ -1,0 +1,367 @@
+\documentclass{article}
+
+% ============================================================
+% TEMPLATE DO PROJETO DESENVOLVIDO (ETAPA 2)
+% Requer neurips_2026.sty (baixar do template oficial no Overleaf)
+% ============================================================
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{placeins}
+
+\definecolor{azul}{HTML}{1F3864}
+\definecolor{laranja}{HTML}{C55A11}
+\definecolor{verde}{HTML}{375623}
+
+\pgfplotsset{
+  compacto/.style={
+    width=0.92\linewidth, height=4.4cm,
+    ybar, bar width=10pt, enlarge x limits=0.22,
+    ylabel={IoU da classe óleo}, ymajorgrids, grid style={gray!22},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.5,-0.30)}, anchor=north, legend columns=-1},
+    title style={font=\scriptsize\bfseries},
+  }
+}
+
+\title{Segmentação Semissupervisionada de Manchas de Óleo em Imagens SAR Sentinel-1: Efeito do Pipeline de Dados e do Protocolo de Avaliação}
+
+\author{%
+  Paulo Vitor do Amaral Gomes \\
+  261710802 \\
+  \texttt{pvitoragomes@gmail.com} \\
+  \And
+  Vitor Matheus do Nascimento Moreira \\
+  231708022 \\
+  \texttt{vitor.nascimento@proton.me} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A anotação manual de manchas de óleo em imagens Radares de Abertura Sintética (SAR) é subjetiva e custosa, motivando o uso de aprendizado semissupervisionado. Este trabalho compara um fatorial $2\times2$ de arquiteturas supervisionadas (ResNet34 e SegFormer-B2 com UNet e DeepLabV3+) e avalia o método Mean Teacher com seleção de pseudo-rótulos por incerteza (MC dropout) sobre SegFormer-B2 + DeepLabV3+. A substituição de patches centrais fixos (60\% vazios) por amostragem aleatória balanceada elevou o IoU do melhor baseline supervisionado (ResNet34 + DeepLabV3+) de 0,4850 para 0,5830 em cena completa. Em avaliação pareada de 30 cenas com três seeds por método, o modelo semissupervisionado obteve ganho médio de 0,0675 de IoU (IC 95\% $[+0{,}0160; +0{,}1227]$, $p = 0{,}0090$, vencendo 20/30 cenas), mas apresentou desvio entre seeds de 0,0725, inviabilizando sua implantação direta. Conclui-se que a métrica de patch central distorce tanto o desempenho quanto a estabilidade em cena inteira, recomendando-se o modelo supervisionado balanceado para uso operacional.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+O monitoramento de ecossistemas costeiros por imagens de Radar de Abertura Sintética (SAR) é essencial para a resposta rápida a derramamentos de óleo, pois opera independentemente de nuvens e iluminação. O treinamento de redes profundas para segmentação semântica desses eventos, porém, esbarra em um gargalo: a anotação humana em imagens de radar é subjetiva, ambígua e custosa, produzindo bases com rótulos ruidosos (\textit{noisy labels}). Além disso, modelos puramente supervisionados tendem a memorizar vieses regionais, degradando sob novos contextos geográficos (\textit{domain shift}).
+
+A proposta original investigava o pré-treinamento autossupervisionado como regularizador contra rótulos ruidosos e \textit{domain shift}. \textbf{O escopo foi ajustado durante o desenvolvimento} por duas razões detalhadas na Seção~\ref{sec:method}: o conjunto rotulado disponível (150 imagens) não ofereceu poder estatístico para simular corrupção controlada de rótulos, e o aprendizado semissupervisionado com pseudo-rótulos ataca o mesmo gargalo de escassez de anotação de forma mais direta e verificável no orçamento computacional disponível.
+
+A pergunta de pesquisa efetivamente respondida é: \textbf{um modelo semissupervisionado com seleção de pseudo-rótulos por incerteza supera o melhor baseline supervisionado na segmentação de manchas de óleo em cena completa, e essa superioridade é reprodutível entre execuções?}
+
+Os objetivos são: (1) comparar quatro variantes supervisionadas combinando codificadores convolucional e baseado em atenção com dois decodificadores; (2) implementar o método Mean Teacher sobre a variante A2b; (3) isolar o efeito da estratégia de amostragem de patches do efeito do método de aprendizado; e (4) avaliar a reprodutibilidade da comparação final com replicação em múltiplas seeds independentes.
+
+O trabalho conecta-se aos temas de \textbf{Unlabeled Data}, pelo uso de 1.050 patches não rotulados, e de \textbf{Avaliação de Modelos}, ao demonstrar que o protocolo de avaliação por patch central inverte a ordenação e o julgamento de estabilidade dos modelos em cena inteira. Embora a pergunta original sobre rótulos ruidosos permaneça aberta, este estudo estabelece as condições de medição e o piso de variância necessários para que qualquer efeito de regularização possa ser validado nesse dataset.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Segmentação de manchas de óleo em SAR.} A detecção depende da diferença de retroespalhamento entre a mancha e o oceano, sinal sensível ao vento, ao ângulo de incidência e a fenômenos de baixo retroespalhamento que não são óleo (\textit{look-alikes}) \cite{brekke2005,fingas2018}. Essa fragilidade gera a ambiguidade de anotação que motiva este trabalho. O dataset adotado foi publicado nesse contexto, acompanhado de um framework em duas etapas que aplica classificação antes da segmentação \cite{trujillo2024marine}.
+
+\textbf{Arquiteturas.} O fatorial combina ResNet34 como codificador convolucional \cite{he2016} e SegFormer-B2 como codificador baseado em atenção \cite{xie2021}. Como decodificadores, utilizam-se UNet \cite{ronneberger2015}, com conexões de salto entre contração e expansão, e DeepLabV3+, baseado em convoluções separáveis dilatadas em múltiplas escalas \cite{chen2018}.
+
+\textbf{Aprendizado semissupervisionado.} O método Mean Teacher \cite{tarvainen2017} mantém um modelo professor como média móvel exponencial (EMA) dos pesos do aluno, utilizando suas predições como alvo de consistência. A filtragem de pixels para pseudo-rotulagem via incerteza estimada por MC dropout \cite{gal2016} é a extensão adotada aqui, com otimização via AdamW \cite{kingma2015,loshchilov2019}.
+
+\section{Data}
+\label{sec:data}
+
+Os dados provêm do acervo IPICYT (Zenodo), dividido em três partes: Part~I com imagens rotuladas contendo óleo \cite{trujillo2024part1}; Part~II com 685 imagens sem óleo e \textit{look-alikes} \cite{trujillo2024part2}; e Part~III com imagens de teste \cite{trujillo2024part3}. Este trabalho utilizou as 150 imagens rotuladas do Part~I, em Sigma0 e decibéis \cite{trujillo2024marine}, além de 1.050 patches não rotulados do mesmo acervo. A partição foi mantida fixa em 120 imagens para treino e 30 para validação (hash \texttt{814b38785946}), sem conjunto de teste independente.
+
+Na proposta inicial, assumia-se que esse subconjunto priorizava cenas com alta fração de óleo. \textbf{A medição direta das máscaras refutou essa hipótese:} o menor valor observado é 2,00\% (seguido de 2,01\%, 2,01\%, 2,03\% e 2,04\%), evidenciando um filtro de corte inferior. A mediana de cobertura é de 3,52\% (quartis em 2,64\% e 5,19\%); 109 das 150 imagens têm menos de 5\% de óleo e apenas quatro superam 20\%. O filtro eliminou cenas vazias (classe negativa fácil), mantendo predominância de manchas esparsas.
+
+O achado mais crítico nos dados refere-se ao patch central de $128 \times 128$ pixels usado pelo pipeline original: em \textbf{88 das 150 imagens} (58,7\% do total e 60\% do treino), esse recorte não contém nenhum pixel de óleo, enquanto os patches restantes concentram cerca de 39\% de óleo. A distribuição de treino resultante era artificialmente bimodal --- ou fundo puro, ou óleo denso --- omitindo o regime intermediário (2\% a 10\% de cobertura) predominante em operação real.
+
+\section{Methodology}
+\label{sec:method}
+
+\textbf{Fatorial supervisionado.} Avaliou-se inicialmente um fatorial $2 \times 2$ cruzando ResNet34 e SegFormer-B2 com UNet e DeepLabV3+ sob mesma partição, pré-processamento e orçamento de 30 épocas, gerando as variantes A1 (ResNet34+UNet), A1b (ResNet34+DeepLabV3+), A2 (SegFormer-B2+UNet) e A2b (SegFormer-B2+DeepLabV3+).
+
+\textbf{Mean Teacher.} A etapa semissupervisionada parte da arquitetura A2b (SegFormer-B2 + DeepLabV3+). Os pesos do professor são atualizados via EMA, $\theta_t = \alpha \theta_{t-1} + (1-\alpha)\theta_s$, com $\alpha$ calibrado pela duração do treino. A incerteza do professor é estimada por $T$ passadas de MC dropout, filtrando por entropia média quais pixels recebem pseudo-rótulo. A função de perda soma o termo supervisionado, o termo de pseudo-rótulo e a perda de consistência entre a predição do aluno (entrada perturbada) e a do professor (entrada limpa), com os termos não supervisionados escalados por um \textit{warm-up} linear.
+
+\textbf{Estratégia de amostragem (pipeline de dados).} Compararam-se três regimes de extração de patches com protocolo de validação idêntico: (i) patch central fixo (original); (ii) amostragem aleatória uniforme na cena; e (iii) amostragem aleatória balanceada, garantindo presença de óleo em 50\% dos patches. A amostragem aleatória remove o viés espacial, e o balanceamento injeta exemplos do regime intermediário.
+
+\textbf{Configurações semissupervisionadas.} Testaram-se três calibrações do Mean Teacher sobre A2b: \texttt{v1} (patch fixo, limiar de entropia $\tau_u=0{,}95$, consistência $\beta=0{,}1$, $\alpha=0{,}99$); \texttt{v2} (patch fixo, $\tau_u=0{,}25$, $\beta=1{,}0$, $\alpha=0{,}999$); e \texttt{v3} (amostragem balanceada, $\tau_u=0{,}25$, $\beta=0{,}5$, $\alpha=0{,}995$, calibrado para 1.800 passos).
+
+\section{Experiments}
+\label{sec:exp}
+
+\textbf{Desenho experimental.} A comparação final emparelha as 30 cenas de validação: para cada cena, calcula-se a média das seeds de cada modelo e a diferença pareada. Intervalos de confiança (95\%) e valores-$p$ são obtidos por bootstrap com 10.000 reamostragens, verificados por teste $t$ pareado. Complementarmente, aplica-se um teste $t$ independente, considerando cada seed como unidade amostral.
+
+\textbf{Baselines e métricas.} O baseline principal é o melhor modelo supervisionado sob o pipeline balanceado (\texttt{A1b\_bal}), replicado em três seeds. A métrica principal é o IoU da classe óleo na imagem inteira (média por imagem, dando peso igual às 30 cenas). A métrica de validação durante o treino usa IoU agregado por pixel no patch central; os dois estimadores não são intercambiáveis e não são comparados diretamente.
+
+\textbf{Implementação.} Todos os modelos foram treinados por 30 épocas (1.800 passos totais), \textit{batch size} 2, 100 passos de \textit{warm-up} e 8 passadas de MC dropout no Mean Teacher, utilizando as seeds 42, 2026 e 7777. O treinamento ocorreu em CPU, levando cerca de 42 minutos por execução supervisionada e 2 horas por execução semissupervisionada.
+
+\section{Results}
+\label{sec:results}
+
+Os resultados são apresentados em três etapas: o fatorial supervisionado no pipeline original, o estudo de ablação da amostragem de patches e a comparação final entre o modelo semissupervisionado (\texttt{A3Uv3}) e o baseline supervisionado balanceado (\texttt{A1b\_bal}).
+
+\textbf{Fatorial supervisionado original.} A Tabela~\ref{tab:fatorial} mostra o IoU (agregado por pixel) das quatro variantes no pipeline original (1 seed). No patch central, as arquiteturas baseadas em atenção lideram (A2b com 0,5329 e A2 com 0,5066) e A1b fica em último (0,4612). Na imagem inteira, a ordenação se inverte completamente: A1b assume o primeiro lugar (0,4730, único com variação positiva de $+$0,0118), enquanto as demais caem entre 0,0873 e 0,1547.
+
+\begin{table}[t]
+  \caption{IoU da classe óleo nas quatro variantes supervisionadas (agregado por pixel, 1 seed, pipeline original de patch central fixo).}
+  \label{tab:fatorial}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Variante & Patch central & Imagem inteira & Variação \\
+    \midrule
+    A1: ResNet34 + UNet            & 0,4852 & 0,3979 & $-$0,0873 \\
+    A1b: ResNet34 + DeepLabV3+     & 0,4612 & 0,4730 & $+$0,0118 \\
+    A2: SegFormer-B2 + UNet        & 0,5066 & 0,3519 & $-$0,1547 \\
+    A2b: SegFormer-B2 + DeepLabV3+ & 0,5329 & 0,3976 & $-$0,1353 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Efeito do pipeline de amostragem.} A Tabela~\ref{tab:bracos} isola o efeito da escolha de patches na seed 42 sob validação idêntica. A amostragem aleatória sem viés (\texttt{A1b\_rand}) alcança 0,5394 na imagem inteira contra 0,4555 do patch fixo ($+$0,0839, ou $+$18,4\% relativo). A amostragem balanceada (\texttt{A1b\_bal}) atinge 0,5692 ($+$0,1137 sobre o fixo, ou $+$25,0\% relativo). A diferença entre \texttt{A1b\_bal} e \texttt{A1b\_rand} ($+$0,0298) não é estatisticamente distinguível de zero (IC 95\% $[-0{,}0218; +0{,}0837]$, $t = 1{,}09$, $p = 0{,}27$, 18 vitórias em 30 cenas). Replicando em três seeds, \texttt{A1b\_bal} obtém 0,5692, 0,6301 e 0,5497 (média $0{,}5830 \pm 0{,}0420$), um ganho de $+$0,0980 ($+$20,2\% relativo) sobre o A1b original ($0{,}4850 \pm 0{,}0259$).
+
+\begin{table}[t]
+  \caption{Ablação da estratégia de amostragem de patches no modelo A1b (seed 42).}
+  \label{tab:bracos}
+  \centering
+  \begin{tabular}{llcc}
+    \toprule
+    Braço & Amostragem & Patch central & Imagem inteira \\
+    \midrule
+    \texttt{A1b\_old}  & patch central fixo                   & 0,4668 & 0,4555 \\
+    \texttt{A1b\_rand} & aleatória na cena, sem viés          & 0,5255 & 0,5394 \\
+    \texttt{A1b\_bal}  & aleatória, 50\% com presença de óleo & 0,5255 & 0,5692 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Configurações semissupervisionadas e hiperparâmetros.} A Tabela~\ref{tab:config} resume as configurações avaliadas e a Tabela~\ref{tab:hparams} detalha os hiperparâmetros das versões Mean Teacher. As versões \texttt{v1} e \texttt{v2} ficam abaixo do baseline balanceado em ambos os protocolos. A versão \texttt{A3Uv3}, com amostragem balanceada e janela efetiva da EMA em 3,3 épocas (peso residual da inicialização de 0,0121\%), atinge 0,7767 no patch central e 0,6505 na imagem inteira. A diferença sobre \texttt{A1b\_bal} cai de 0,1853 no patch central para 0,0675 na imagem inteira (fator de 2,7).
+
+\begin{table}[t]
+  \caption{Desempenho médio das configurações avaliadas nos dois protocolos.}
+  \label{tab:config}
+  \centering
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    Configuração & Arquitetura & Patch central & Imagem inteira & Seeds \\
+    \midrule
+    \texttt{A3U v1}       & SegFormer-B2 + DeepLabV3+ & 0,5550 & 0,4247 & 3 \\
+    \texttt{A3U v2}       & SegFormer-B2 + DeepLabV3+ & 0,5002 & 0,2989 & 1 \\
+    \texttt{A1b original} & ResNet34 + DeepLabV3+     & 0,4851 & 0,4850 & 3 \\
+    \texttt{A1b\_bal}     & ResNet34 + DeepLabV3+     & 0,5914 & 0,5830 & 3 \\
+    \texttt{A3Uv3}        & SegFormer-B2 + DeepLabV3+ & 0,7767 & 0,6505 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \caption{Hiperparâmetros das configurações semissupervisionadas (1.800 passos por execução). A janela efetiva traduz $\alpha$ em épocas e o peso residual corresponde a $\alpha^{1800}$.}
+  \label{tab:hparams}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Parâmetro & v1 & v2 & v3 \\
+    \midrule
+    Amostragem de patches & patch fixo & patch fixo & 50\% com óleo \\
+    Limiar de entropia $\tau_u$ & 0,95 & 0,25 & 0,25 \\
+    Peso do pseudo-rótulo $\lambda$ & 1,0 & 1,0 & 1,0 \\
+    Peso da consistência $\beta$ & 0,1 & 1,0 & 0,5 \\
+    Decaimento EMA $\alpha$ & 0,99 & 0,999 & 0,995 \\
+    Passos de \textit{warm-up} & 100 & 100 & 100 \\
+    Janela efetiva de $\alpha$ (épocas) & 1,7 & 16,7 & 3,3 \\
+    Peso residual da inicialização & 0,0000014\% & 16,5\% & 0,0121\% \\
+    Passadas de MC dropout & 8 & 8 & 8 \\
+    Épocas / \textit{batch size} & 30 / 2 & 30 / 2 & 30 / 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Comparação pareada e replicação por seed.} A Tabela~\ref{tab:pareado} e a Figura~\ref{fig:pareado} mostram a evolução da diferença pareada na imagem inteira contra a média de três seeds de \texttt{A1b\_bal}. Com três seeds de cada lado, \texttt{A3Uv3} supera \texttt{A1b\_bal} em $+$0,0675 de IoU (IC 95\% $[+0{,}0160; +0{,}1227]$, $p = 0{,}0090$, 20 vitórias em 30 cenas). Entretanto, tratando cada seed como observação independente ($0{,}6505 \pm 0{,}0725$ vs.\ $0{,}5830 \pm 0{,}0420$), o erro-padrão da diferença é 0,0484, resultando em $t = 1{,}4$ e $p \approx 0{,}26$. A Figura~\ref{fig:seeds} exibe cada execução individualmente nos dois protocolos.
+
+\begin{table}[t]
+  \caption{Comparação pareada na imagem inteira (30 cenas) de \texttt{A3Uv3} contra a média de três seeds de \texttt{A1b\_bal}.}
+  \label{tab:pareado}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Estatística & 1 seed & 2 seeds & 3 seeds \\
+    \midrule
+    Diferença média      & $+$0,1175 & $+$0,0509 & $+$0,0675 \\
+    Desvio entre imagens & 0,1535 & 0,1856 & 0,1523 \\
+    IC 95\%              & [$+$0,0660; $+$0,1739] & [$-$0,0123; $+$0,1182] & [$+$0,0160; $+$0,1227] \\
+    $p$ bootstrap        & 0,0002 & 0,1152 & 0,0090 \\
+    $t$ pareado          & $+$4,192 & $+$1,502 & $+$2,427 \\
+    \texttt{A3Uv3} vence & 25 de 30 & 17 de 30 & 20 de 30 \\
+    \texttt{A1b\_bal} vence & 5 de 30 & 13 de 30 & 10 de 30 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[compacto, ymin=-0.03, ymax=0.20, ytick={0,0.05,0.10,0.15,0.20},
+    xtick={1,2,3}, xticklabels={1 seed, 2 seeds, 3 seeds},
+    xmin=0.5, xmax=3.5,
+    xlabel={Número de seeds do modelo semissupervisionado},
+    title={Diferença pareada na imagem inteira (IC 95\%)}]
+  \addplot[
+    fill=azul,
+    error bars/.cd,
+    y dir=both, y explicit,
+    error bar style={black, thick}
+  ] table[x=x, y=y, y error plus=yp, y error minus=ym] {
+    x y yp ym
+    1 0.1175 0.0564 0.0515
+    2 0.0509 0.0673 0.0632
+    3 0.0675 0.0552 0.0515
+  };
+  \draw[black, dashed, thin] (axis cs:0.5,0) -- (axis cs:3.5,0);
+  \end{axis}
+  \end{tikzpicture}
+  \caption{Diferença pareada na imagem inteira com intervalos de confiança de 95\% (bootstrap). Com duas seeds o intervalo cruza o zero; com uma e com três, não.}
+  \label{fig:pareado}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[compacto, ymin=0, ymax=0.90, ytick={0,0.2,0.4,0.6,0.8},
+    symbolic x coords={A1b s42,A1b s2026,A1b s7777,A3U s42,A3U s2026,A3U s7777},
+    xtick=data, xticklabel style={font=\tiny,rotate=20,anchor=east},
+    xlabel={Execução (modelo e seed)}, title={Desempenho por execução nos dois protocolos}]
+  \addplot[fill=azul] coordinates {
+    (A1b s42,0.5255) (A1b s2026,0.5767) (A1b s7777,0.6720)
+    (A3U s42,0.7864) (A3U s2026,0.7806) (A3U s7777,0.7631)};
+  \addplot[fill=verde] coordinates {
+    (A1b s42,0.5692) (A1b s2026,0.6301) (A1b s7777,0.5497)
+    (A3U s42,0.7005) (A3U s2026,0.5673) (A3U s7777,0.6836)};
+  \legend{Patch central, Imagem inteira}
+  \end{axis}
+  \end{tikzpicture}
+  \caption{Cada execução nos dois protocolos. No patch central o modelo semissupervisionado apresenta baixa variância; na imagem inteira, a dispersão aumenta.}
+  \label{fig:seeds}
+\end{figure}
+
+\textbf{Cenas extremas e inspeção qualitativa.} A Tabela~\ref{tab:extremos} lista as dez cenas de maior diferença absoluta (média de três seeds). Todas as cinco maiores derrotas do \texttt{A3Uv3} ocorrem em cenas com cobertura $\le 2{,}6\%$ de óleo; quatro das cinco maiores vitórias ocorrem em cenas com cobertura $\ge 2{,}9\%$. As Figuras~\ref{fig:qualitativo14} e~\ref{fig:qualitativo18} ilustram qualitativamente as imagens 14 (\texttt{00800.tif}, maior ganho: $+$0,5293) e 18 (\texttt{00927.tif}, maior cobertura de óleo: 9,0\% na cena). Os painéis foram gerados com inferência redimensionada para 768 pixels de lado apenas para visualização, sem substituir o IoU em resolução nativa.
+
+\begin{table}[t]
+  \caption{As dez cenas mais extremas da comparação pareada (média de três seeds; diferença = \texttt{A3Uv3} $-$ \texttt{A1b\_bal}).}
+  \label{tab:extremos}
+  \centering
+  \begin{tabular}{lcccc}
+    \toprule
+    Imagem & Diferença & \texttt{A3Uv3} & \texttt{A1b\_bal} & Óleo na cena \\
+    \midrule
+    14 & $+$0,5293 & 0,6891 & 0,1598 & 3,8\% \\
+    18 & $+$0,4011 & 0,5291 & 0,1280 & 9,0\% \\
+    9  & $+$0,2477 & 0,3927 & 0,1450 & 4,4\% \\
+    13 & $+$0,2279 & 0,8489 & 0,6210 & 2,5\% \\
+    20 & $+$0,1627 & 0,6895 & 0,5268 & 2,9\% \\
+    \midrule
+    5  & $-$0,2373 & 0,4049 & 0,6421 & 2,1\% \\
+    1  & $-$0,1662 & 0,4256 & 0,5918 & 2,1\% \\
+    28 & $-$0,1008 & 0,2478 & 0,3486 & 2,6\% \\
+    19 & $-$0,0733 & 0,3899 & 0,4632 & 2,0\% \\
+    24 & $-$0,0544 & 0,7180 & 0,7725 & 2,6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Figuras/detalhe_00800.png}
+  \caption{Cena \texttt{00800.tif} (imagem 14): 3,8\% de óleo na cena e 72,4\% no patch central de $128\times128$ px. Esquerda: referência; centro: supervisionado; direita: semissupervisionado.}
+  \label{fig:qualitativo14}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Figuras/detalhe_00927.png}
+  \caption{Cena \texttt{00927.tif} (imagem 18, maior cobertura da validação): 9,0\% de óleo na cena e 62,5\% no patch central.}
+  \label{fig:qualitativo18}
+\end{figure}
+
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{A vantagem existe, mas não é confiável.} Os dois testes estatísticos respondem a perguntas distintas: o teste pareado confirma consistência cena a cena ($+$0,0675, $p = 0{,}0090$), enquanto o teste independente por seed indica que a reprodutibilidade em novos treinamentos não está estabelecida ($p \approx 0{,}26$). A razão entre o desvio das seeds (0,0725) e o ganho médio (0,0675) é de 1,07 --- uma variabilidade dessa ordem impede garantir melhoria em implantação real. A oscilação da diferença entre 1, 2 e 3 seeds (0,1175, 0,0509 e 0,0675) explica-se pela seed 2026, que caiu para 0,5673 frente a 0,7005 e 0,6836 das demais.
+
+\textbf{O patch central não prevê o desempenho em cena completa.} O desvio entre seeds do \texttt{A3Uv3} salta de 0,0121 no patch central para 0,0725 na imagem inteira (fator de 6). A métrica de recorte inverte ainda o julgamento de estabilidade: no patch, \texttt{A3Uv3} parece mais estável que \texttt{A1b\_bal} (desvio de 0,0743); na cena completa, o supervisionado é quase duas vezes mais estável (0,0420 vs.\ 0,0725).
+
+\textbf{O decaimento da EMA só opera em faixa intermediária.} As três versões cobrem regimes distintos: na \texttt{v1} (janela de 1,7 épocas, resíduo de 0,0000014\%), o professor acompanha o aluno rápido demais e não o corrige; na \texttt{v2} (janela de 16,7 épocas, resíduo de 16,5\%), o professor retém pesos aleatórios iniciais até o fim e propaga ruído. Apenas na \texttt{v3} (3,3 épocas, resíduo de 0,0121\%) o professor permanece simultaneamente treinado e distinto do aluno. Em treinos dessa duração, recomenda-se calibrar $\alpha$ para janelas entre 2 e 5 épocas.
+
+\textbf{O pipeline de dados superou o efeito do método.} O patch central fixo custava 18,4\% de desempenho relativo na mesma seed e 20,2\% na média replicada --- ganho maior do que o proporcionado pelo aprendizado semissupervisionado.
+
+\textbf{Perfil de acertos, erros e instabilidade de treino.} O \texttt{A3Uv3} destaca-se em manchas densas, como na imagem 14 (72,4\% de óleo no recorte central, onde elevou o IoU de 0,1598 para 0,6891, Figura~\ref{fig:qualitativo14}), mas perde em cenas esparsas ($\le 2{,}6\%$ de óleo) por falsos positivos. A dispersão entre seeds está ligada a explosões na perda de pseudo-rótulo observadas em duas das três execuções (uma na seed 2026 na época 3; duas na seed 7777, chegando a perda total de 1,8006; nenhuma na seed 42), fenômeno típico de viés de confirmação quando o filtro aceita predições confiantes e errôneas do professor.
+
+\textbf{Armadilhas de medição.} A Tabela~\ref{tab:reversoes} sintetiza oito conclusões intermediárias refutadas por auditoria empírica ao longo do estudo, incluindo casos com aparente significância estatística. O exemplo mais instrutivo foi a \textit{flag} de amostragem na linha de comando, inicialmente aceita pelo parser mas ignorada pelo carregador de dados: sem verificação direta dos patches, a perda caía e o IoU subia normalmente enquanto o experimento comparava configurações idênticas.
+
+\begin{table}[t]
+  \caption{Conclusões intermediárias refutadas por verificação empírica, ilustrando a sensibilidade dos resultados ao pipeline e ao protocolo de avaliação.}
+  \label{tab:reversoes}
+  \centering
+  \small
+  \begin{tabular}{@{}p{5.4cm}p{6.8cm}@{}}
+    \toprule
+    Hipótese / leitura inicial & Verificação empírica \\
+    \midrule
+    A \textit{flag} de amostragem altera o treino
+      & Aceita pelo parser e ignorada no carregamento; testes rodavam no pipeline antigo \\
+    Dataset prioriza alta fração de óleo
+      & Corte inferior em 2\%; mediana de 3,52\% e 73\% das cenas abaixo de 5\% \\
+    Teto de 0,48 por limitação do método
+      & 58,7\% dos patches centrais são vazios; correção eleva A1b a 0,5830 \\
+    Semissupervisionado não supera baseline
+      & Com pipeline corrigido, supera em $+$0,1175 na primeira seed \\
+    Ganho real é de $+$0,1175
+      & Valor de 1 seed; com 2 seeds cai para $+$0,0509 \\
+    Desvio entre seeds do A3U é $\approx 0{,}0446$
+      & Na imagem inteira em 3 seeds, o desvio é 0,0725 \\
+    Diferença de 0,0509 não difere de zero
+      & Com 3 seeds, sobe para $+$0,0675 ($p = 0{,}0090$, 20/30 vitórias) \\
+    Cena \texttt{00800} tem falha radiométrica
+      & Resolvida nas 3 seeds do \texttt{A3Uv3} (0,6891 vs.\ 0,1598) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Limitations}
+\label{sec:limitations}
+
+\textbf{Confundimento entre método e codificador.} A comparação entre \texttt{A3Uv3} (SegFormer-B2) e \texttt{A1b\_bal} (ResNet34) não isola o efeito puro do aprendizado semissupervisionado, pois não foi treinado um baseline supervisionado de A2b sob amostragem balanceada. A diferença de 0,0675 responde à decisão prática de implantação (qual modelo entregar), mas não separa o ganho arquitetural do ganho do Mean Teacher. Treinar A2b balanceado (cerca de 45 min) fecha essa lacuna.
+
+\textbf{Ausência de conjunto de teste e seleção de \textit{checkpoint}.} Todas as métricas referem-se à mesma partição fixa de 30 imagens de validação, e a seleção de \textit{checkpoint} utilizou o IoU de patch central --- métrica que este trabalho demonstra não refletir fielmente a cena completa. Adicionalmente, o fatorial $2\times2$ inicial foi executado no pipeline antigo e o braço aleatório da ablação divergiu 0,0544 da referência anterior, não isolando totalmente o efeito da reimplementação do carregamento.
+
+\textbf{Escopo de dados e incerteza de rótulos.} As 685 imagens sem óleo e \textit{look-alikes} do Part~II \cite{trujillo2024part2} não foram incorporadas, privando o modelo da classe negativa fácil e favorecendo falsos positivos em cenas esparsas. Além disso, em 9 das 150 imagens (6\%), o retroespalhamento médio dentro da máscara supera o externo, indicando ruído residual nas anotações. Por fim, os experimentos de rótulo corrompido e \textit{domain shift} no litoral brasileiro de 2019 não foram executados, ficando condicionados às salvaguardas de avaliação estabelecidas neste trabalho.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Respondendo à pergunta de pesquisa: o modelo semissupervisionado supera o melhor baseline supervisionado em cena completa ($+$0,0675 de IoU, $p = 0{,}0090$, vencendo 20 de 30 cenas), mas essa vantagem não é reprodutível entre execuções, pois o desvio entre seeds (0,0725) iguala a magnitude do ganho.
+
+Três conclusões metodológicas se destacam: (1) a avaliação por patch central não prediz o desempenho em cena inteira e inverte a leitura de estabilidade; (2) a distribuição de amostragem de patches custou até 20,2\% de desempenho relativo, superando o efeito do método de aprendizado; e (3) explosões no termo de pseudo-rótulo explicam a alta variância do Mean Teacher. Para operação geral, recomenda-se o modelo supervisionado \texttt{A1b\_bal} ($0{,}5830 \pm 0{,}0420$), reservando o \texttt{A3Uv3} apenas para cenários focados em manchas densas.
+
+Como trabalhos futuros, propõe-se treinar o controle supervisionado de A2b balanceado, incorporar os \textit{look-alikes} do Part~II para reduzir falsos positivos, avaliar em conjunto de teste externo (incluindo o derramamento do litoral brasileiro de 2019 sob \textit{domain shift}), aplicar mitigação contra explosões de pseudo-rótulo e reportar sistematicamente a dispersão entre seeds ao lado da média.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
