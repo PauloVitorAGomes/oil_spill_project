@@ -1,0 +1,41 @@
+data:
+  bands:
+  - 1
+  - 2
+  class_names:
+  - fundo
+  - oleo
+  db_max: 10.0
+  db_min: -45.0
+  ignore_index: 255
+  mask_mode: index
+  num_classes: 2
+  patch_size: 128
+  val_fraction: 0.2
+model:
+  dropout: 0.15
+  encoder: resnet34
+  encoder_weights: null
+  in_channels: 2
+  num_classes: 2
+paths:
+  br_unlabeled_root: data/br_unlabeled
+  runs_dir: runs
+  sar_root: data/ipicyt
+seed: 42
+ssl:
+  T_train: 0.5
+  beta: 0.1
+  conf_thr_warmup: 0.9
+  ema_decay: 0.99
+  lam: 1.0
+  tau_u: 0.95
+  warmup_steps: 10
+train:
+  amp: false
+  batch_size: 1
+  epochs: 2
+  grad_clip: 1.0
+  lr: 0.0003
+  num_workers: 0
+  weight_decay: 0.0001

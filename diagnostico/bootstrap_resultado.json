@@ -1,0 +1,152 @@
+{
+  "resumos": {
+    "A1_centro": {
+      "media": 0.23873333333333333,
+      "mediana": 0.0,
+      "lo": 0.131729,
+      "hi": 0.3498440833333332,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A1_inteira": {
+      "media": 0.4166133333333332,
+      "mediana": 0.4426,
+      "lo": 0.3564988333333332,
+      "hi": 0.4757109166666666,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A1b_centro": {
+      "media": 0.272732,
+      "mediana": 0.0186,
+      "lo": 0.14639539999999998,
+      "hi": 0.4094241,
+      "n": 25,
+      "indefinidos": 5
+    },
+    "A1b_inteira": {
+      "media": 0.48362666666666665,
+      "mediana": 0.5242,
+      "lo": 0.40249966666666664,
+      "hi": 0.5632513333333333,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A2_centro": {
+      "media": 0.24159,
+      "mediana": 0.0,
+      "lo": 0.1325831666666667,
+      "hi": 0.36021525,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A2_inteira": {
+      "media": 0.34392,
+      "mediana": 0.3339,
+      "lo": 0.2995765833333333,
+      "hi": 0.38831641666666666,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A2b_centro": {
+      "media": 0.24886333333333335,
+      "mediana": 0.0,
+      "lo": 0.13989316666666668,
+      "hi": 0.36733666666666664,
+      "n": 30,
+      "indefinidos": 0
+    },
+    "A2b_inteira": {
+      "media": 0.3894500000000001,
+      "mediana": 0.37095,
+      "lo": 0.34135283333333344,
+      "hi": 0.4364904166666667,
+      "n": 30,
+      "indefinidos": 0
+    }
+  },
+  "pareados": [
+    {
+      "rotulo": "A1b - A2b | centro",
+      "n": 25,
+      "diferenca_media": -0.025903999999999993,
+      "mediana": 0.0,
+      "lo": -0.06380019999999999,
+      "hi": 0.005364899999999995,
+      "vitorias": 4,
+      "derrotas": 10,
+      "empates": 11,
+      "frac_positiva": 0.0604
+    },
+    {
+      "rotulo": "A1b - A2b | inteira",
+      "n": 30,
+      "diferenca_media": 0.09417666666666664,
+      "mediana": 0.13355,
+      "lo": 0.035811749999999996,
+      "hi": 0.15059800000000007,
+      "vitorias": 21,
+      "derrotas": 9,
+      "empates": 0,
+      "frac_positiva": 0.9992
+    },
+    {
+      "rotulo": "A1 | inteira - centro",
+      "n": 30,
+      "diferenca_media": 0.17788,
+      "mediana": 0.21565,
+      "lo": 0.05375658333333335,
+      "hi": 0.295624,
+      "vitorias": 20,
+      "derrotas": 10,
+      "empates": 0,
+      "frac_positiva": 0.9975
+    },
+    {
+      "rotulo": "A1b | inteira - centro",
+      "n": 25,
+      "diferenca_media": 0.24066799999999997,
+      "mediana": 0.15840000000000004,
+      "lo": 0.09832740000000001,
+      "hi": 0.3845594,
+      "vitorias": 17,
+      "derrotas": 8,
+      "empates": 0,
+      "frac_positiva": 0.9999
+    },
+    {
+      "rotulo": "A2 | inteira - centro",
+      "n": 30,
+      "diferenca_media": 0.10233000000000002,
+      "mediana": 0.1475,
+      "lo": -0.01994058333333332,
+      "hi": 0.21850033333333332,
+      "vitorias": 19,
+      "derrotas": 11,
+      "empates": 0,
+      "frac_positiva": 0.95
+    },
+    {
+      "rotulo": "A2b | inteira - centro",
+      "n": 30,
+      "diferenca_media": 0.14058666666666667,
+      "mediana": 0.1946,
+      "lo": 0.019055583333333338,
+      "hi": 0.25477675,
+      "vitorias": 19,
+      "derrotas": 11,
+      "empates": 0,
+      "frac_positiva": 0.9887
+    }
+  ],
+  "agregados": {
+    "A1_centro": 0.4852,
+    "A1_inteira": 0.3979,
+    "A1b_centro": 0.4612,
+    "A1b_inteira": 0.473,
+    "A2_centro": 0.5066,
+    "A2_inteira": 0.3519,
+    "A2b_centro": 0.5329,
+    "A2b_inteira": 0.3976
+  }
+}

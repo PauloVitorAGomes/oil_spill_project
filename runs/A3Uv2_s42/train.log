@@ -1,0 +1,101 @@
+21:07:57 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+21:07:57 | INFO | semente init 42 | split_seed 42
+21:07:57 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+21:07:57 | INFO | SSL ativo com 1050 patches nao rotulados (525 batches)
+21:07:59 | INFO | MC dropout | diferenca entre duas estimativas: 0.016895
+21:07:59 | INFO | SSL cfg | lam 1.00 | beta 1.00 | tau_u 0.25 | ema 0.9990
+21:07:59 | INFO | SSL cfg | 60 passos/epoca | warmup 100 passos (epoca 1.7) | total 1800
+21:07:59 | INFO | SSL cfg | janela da media movel: 1000 passos (16.7 epocas)
+21:07:59 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+21:11:36 | INFO | epoch 1/30 | loss 0.3275 | sup 0.3199 | pl 0.0061 | cons 0.0074 | cons_peso 0.0015 | frac_conf 0.002 | ent 0.8081
+21:11:48 | INFO |   val mIoU 0.4617 | {'fundo': 0.852, 'oleo': 0.072}
+21:11:48 | INFO | novo melhor IoU oleo 0.0718 — checkpoint salvo
+21:15:18 | INFO | epoch 2/30 | loss 0.2250 | sup 0.1826 | pl 0.0336 | cons 0.0105 | cons_peso 0.0088 | frac_conf 0.318 | ent 0.3470
+21:15:31 | INFO |   val mIoU 0.4863 | {'fundo': 0.857, 'oleo': 0.115}
+21:15:31 | INFO | novo melhor IoU oleo 0.1152 — checkpoint salvo
+21:19:07 | INFO | epoch 3/30 | loss 0.2037 | sup 0.1671 | pl 0.0266 | cons 0.0100 | cons_peso 0.0100 | frac_conf 0.641 | ent 0.2334
+21:19:20 | INFO |   val mIoU 0.5526 | {'fundo': 0.873, 'oleo': 0.232}
+21:19:20 | INFO | novo melhor IoU oleo 0.2321 — checkpoint salvo
+21:23:32 | INFO | epoch 4/30 | loss 0.1888 | sup 0.1560 | pl 0.0227 | cons 0.0101 | cons_peso 0.0101 | frac_conf 0.808 | ent 0.1862
+21:23:32 | WARNING |   frac_conf 0.808: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:23:45 | INFO |   val mIoU 0.5255 | {'fundo': 0.867, 'oleo': 0.184}
+21:27:58 | INFO | epoch 5/30 | loss 0.1767 | sup 0.1464 | pl 0.0202 | cons 0.0101 | cons_peso 0.0101 | frac_conf 0.818 | ent 0.1776
+21:27:58 | WARNING |   frac_conf 0.818: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:28:11 | INFO |   val mIoU 0.4920 | {'fundo': 0.859, 'oleo': 0.125}
+21:32:21 | INFO | epoch 6/30 | loss 0.1762 | sup 0.1468 | pl 0.0193 | cons 0.0101 | cons_peso 0.0101 | frac_conf 0.825 | ent 0.1696
+21:32:21 | WARNING |   frac_conf 0.825: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:32:35 | INFO |   val mIoU 0.6189 | {'fundo': 0.889, 'oleo': 0.349}
+21:32:35 | INFO | novo melhor IoU oleo 0.3490 — checkpoint salvo
+21:36:57 | INFO | epoch 7/30 | loss 0.1664 | sup 0.1379 | pl 0.0184 | cons 0.0102 | cons_peso 0.0102 | frac_conf 0.833 | ent 0.1515
+21:36:57 | WARNING |   frac_conf 0.833: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:37:10 | INFO |   val mIoU 0.4392 | {'fundo': 0.846, 'oleo': 0.032}
+21:41:22 | INFO | epoch 8/30 | loss 0.1805 | sup 0.1523 | pl 0.0180 | cons 0.0102 | cons_peso 0.0102 | frac_conf 0.820 | ent 0.1665
+21:41:22 | WARNING |   frac_conf 0.820: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:41:35 | INFO |   val mIoU 0.5413 | {'fundo': 0.87, 'oleo': 0.213}
+21:45:38 | INFO | epoch 9/30 | loss 0.1714 | sup 0.1434 | pl 0.0175 | cons 0.0105 | cons_peso 0.0105 | frac_conf 0.834 | ent 0.1190
+21:45:38 | WARNING |   frac_conf 0.834: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:45:51 | INFO |   val mIoU 0.5988 | {'fundo': 0.885, 'oleo': 0.313}
+21:49:28 | INFO | epoch 10/30 | loss 0.1688 | sup 0.1394 | pl 0.0182 | cons 0.0111 | cons_peso 0.0111 | frac_conf 0.833 | ent 0.1068
+21:49:28 | WARNING |   frac_conf 0.833: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:49:41 | INFO |   val mIoU 0.6236 | {'fundo': 0.892, 'oleo': 0.355}
+21:49:42 | INFO | novo melhor IoU oleo 0.3552 — checkpoint salvo
+21:53:19 | INFO | epoch 11/30 | loss 0.1658 | sup 0.1379 | pl 0.0171 | cons 0.0107 | cons_peso 0.0107 | frac_conf 0.833 | ent 0.1009
+21:53:19 | WARNING |   frac_conf 0.833: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:53:32 | INFO |   val mIoU 0.4796 | {'fundo': 0.856, 'oleo': 0.103}
+21:57:08 | INFO | epoch 12/30 | loss 0.1636 | sup 0.1360 | pl 0.0168 | cons 0.0108 | cons_peso 0.0108 | frac_conf 0.833 | ent 0.0873
+21:57:08 | WARNING |   frac_conf 0.833: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+21:57:21 | INFO |   val mIoU 0.4710 | {'fundo': 0.854, 'oleo': 0.088}
+22:00:56 | INFO | epoch 13/30 | loss 0.1613 | sup 0.1337 | pl 0.0167 | cons 0.0109 | cons_peso 0.0109 | frac_conf 0.834 | ent 0.0878
+22:00:56 | WARNING |   frac_conf 0.834: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:01:09 | INFO |   val mIoU 0.4560 | {'fundo': 0.85, 'oleo': 0.062}
+22:04:45 | INFO | epoch 14/30 | loss 0.1639 | sup 0.1367 | pl 0.0165 | cons 0.0108 | cons_peso 0.0108 | frac_conf 0.834 | ent 0.0884
+22:04:45 | WARNING |   frac_conf 0.834: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:04:59 | INFO |   val mIoU 0.5162 | {'fundo': 0.865, 'oleo': 0.168}
+22:08:36 | INFO | epoch 15/30 | loss 0.1579 | sup 0.1307 | pl 0.0164 | cons 0.0108 | cons_peso 0.0108 | frac_conf 0.834 | ent 0.0870
+22:08:36 | WARNING |   frac_conf 0.834: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:08:49 | INFO |   val mIoU 0.5453 | {'fundo': 0.871, 'oleo': 0.219}
+22:12:23 | INFO | epoch 16/30 | loss 0.1619 | sup 0.1346 | pl 0.0164 | cons 0.0109 | cons_peso 0.0109 | frac_conf 0.834 | ent 0.0804
+22:12:23 | WARNING |   frac_conf 0.834: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:12:36 | INFO |   val mIoU 0.6068 | {'fundo': 0.886, 'oleo': 0.327}
+22:16:13 | INFO | epoch 17/30 | loss 0.1607 | sup 0.1332 | pl 0.0166 | cons 0.0109 | cons_peso 0.0109 | frac_conf 0.833 | ent 0.0849
+22:16:13 | WARNING |   frac_conf 0.833: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:16:26 | INFO |   val mIoU 0.6016 | {'fundo': 0.885, 'oleo': 0.319}
+22:20:01 | INFO | epoch 18/30 | loss 0.1622 | sup 0.1350 | pl 0.0162 | cons 0.0110 | cons_peso 0.0110 | frac_conf 0.832 | ent 0.0785
+22:20:01 | WARNING |   frac_conf 0.832: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:20:14 | INFO |   val mIoU 0.6053 | {'fundo': 0.887, 'oleo': 0.324}
+22:23:49 | INFO | epoch 19/30 | loss 0.1586 | sup 0.1316 | pl 0.0161 | cons 0.0109 | cons_peso 0.0109 | frac_conf 0.832 | ent 0.0798
+22:23:49 | WARNING |   frac_conf 0.832: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:24:02 | INFO |   val mIoU 0.4742 | {'fundo': 0.855, 'oleo': 0.094}
+22:27:38 | INFO | epoch 20/30 | loss 0.1710 | sup 0.1439 | pl 0.0161 | cons 0.0110 | cons_peso 0.0110 | frac_conf 0.831 | ent 0.0795
+22:27:38 | WARNING |   frac_conf 0.831: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:27:51 | INFO |   val mIoU 0.5736 | {'fundo': 0.879, 'oleo': 0.268}
+22:31:25 | INFO | epoch 21/30 | loss 0.1578 | sup 0.1305 | pl 0.0163 | cons 0.0111 | cons_peso 0.0111 | frac_conf 0.831 | ent 0.0782
+22:31:25 | WARNING |   frac_conf 0.831: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:31:38 | INFO |   val mIoU 0.4602 | {'fundo': 0.851, 'oleo': 0.069}
+22:35:15 | INFO | epoch 22/30 | loss 0.1607 | sup 0.1335 | pl 0.0162 | cons 0.0110 | cons_peso 0.0110 | frac_conf 0.829 | ent 0.0808
+22:35:15 | WARNING |   frac_conf 0.829: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:35:28 | INFO |   val mIoU 0.6211 | {'fundo': 0.891, 'oleo': 0.352}
+22:39:04 | INFO | epoch 23/30 | loss 0.1585 | sup 0.1313 | pl 0.0161 | cons 0.0110 | cons_peso 0.0110 | frac_conf 0.825 | ent 0.0880
+22:39:04 | WARNING |   frac_conf 0.825: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:39:17 | INFO |   val mIoU 0.6034 | {'fundo': 0.887, 'oleo': 0.32}
+22:42:53 | INFO | epoch 24/30 | loss 0.1588 | sup 0.1313 | pl 0.0162 | cons 0.0113 | cons_peso 0.0113 | frac_conf 0.825 | ent 0.0810
+22:42:53 | WARNING |   frac_conf 0.825: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:43:06 | INFO |   val mIoU 0.5046 | {'fundo': 0.862, 'oleo': 0.147}
+22:46:41 | INFO | epoch 25/30 | loss 0.1588 | sup 0.1315 | pl 0.0161 | cons 0.0112 | cons_peso 0.0112 | frac_conf 0.828 | ent 0.0715
+22:46:41 | WARNING |   frac_conf 0.828: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:46:55 | INFO |   val mIoU 0.5589 | {'fundo': 0.876, 'oleo': 0.242}
+22:50:31 | INFO | epoch 26/30 | loss 0.1590 | sup 0.1319 | pl 0.0159 | cons 0.0111 | cons_peso 0.0111 | frac_conf 0.828 | ent 0.0717
+22:50:31 | WARNING |   frac_conf 0.828: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:50:45 | INFO |   val mIoU 0.5101 | {'fundo': 0.863, 'oleo': 0.157}
+22:54:19 | INFO | epoch 27/30 | loss 0.1581 | sup 0.1295 | pl 0.0167 | cons 0.0120 | cons_peso 0.0120 | frac_conf 0.822 | ent 0.0780
+22:54:19 | WARNING |   frac_conf 0.822: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:54:32 | INFO |   val mIoU 0.4878 | {'fundo': 0.857, 'oleo': 0.119}
+22:58:07 | INFO | epoch 28/30 | loss 0.1618 | sup 0.1333 | pl 0.0165 | cons 0.0120 | cons_peso 0.0120 | frac_conf 0.802 | ent 0.1113
+22:58:07 | WARNING |   frac_conf 0.802: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+22:58:20 | INFO |   val mIoU 0.5147 | {'fundo': 0.864, 'oleo': 0.166}
+23:01:55 | INFO | epoch 29/30 | loss 0.1672 | sup 0.1313 | pl 0.0211 | cons 0.0148 | cons_peso 0.0148 | frac_conf 0.752 | ent 0.1556
+23:02:09 | INFO |   val mIoU 0.5244 | {'fundo': 0.865, 'oleo': 0.184}
+23:05:43 | INFO | epoch 30/30 | loss 0.1617 | sup 0.1294 | pl 0.0182 | cons 0.0141 | cons_peso 0.0141 | frac_conf 0.759 | ent 0.1407
+23:05:56 | INFO |   val mIoU 0.6945 | {'fundo': 0.889, 'oleo': 0.5}
+23:05:57 | INFO | novo melhor IoU oleo 0.5002 — checkpoint salvo
+23:05:57 | INFO | Concluído. Melhor IoU oleo: 0.5002 | run: runs\A3Uv2_s42

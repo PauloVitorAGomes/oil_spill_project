@@ -1,0 +1,147 @@
+12:00:48 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+12:00:48 | INFO | semente init 2026 | split_seed 42
+12:00:48 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+12:00:48 | INFO | amostragem | bal | p_positiva 0.50 | min_frac 0.02
+12:00:50 | INFO | amostragem | recorte central vazio em 72/120 imagens (60.0%)
+12:00:52 | INFO | SSL ativo com 1050 patches nao rotulados (525 batches)
+12:00:53 | INFO | MC dropout | diferenca entre duas estimativas: 0.027422
+12:00:53 | INFO | SSL cfg | lam 1.00 | beta 0.50 | tau_u 0.25 | ema 0.9950
+12:00:53 | INFO | SSL cfg | 60 passos/epoca | warmup 100 passos (epoca 1.7) | total 1800
+12:00:53 | INFO | SSL cfg | janela da media movel: 200 passos (3.3 epocas)
+12:00:53 | INFO | SSL cfg | peso residual da inicializacao no professor ao final: 0.0121%
+12:00:53 | INFO | SSL cfg | residual dentro do limite (abaixo de 5%)
+12:00:53 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+12:04:23 | INFO | epoch 1/30 | loss 0.4774 | sup 0.4756 | pl 0.0014 | cons 0.0039 | cons_peso 0.0004 | frac_conf 0.000 | ent 0.9293 | ema_gap 0.001682 | ema_res 74.0261%
+12:04:35 | INFO |   val mIoU 0.6879 | {'fundo': 0.908, 'oleo': 0.468}
+12:04:36 | INFO | novo melhor IoU oleo 0.4679 — checkpoint salvo
+12:08:06 | INFO | epoch 2/30 | loss 0.3709 | sup 0.3415 | pl 0.0242 | cons 0.0118 | cons_peso 0.0051 | frac_conf 0.000 | ent 0.6557 | ema_gap 0.001666 | ema_res 54.7986%
+12:08:06 | WARNING |   frac_conf 0.000: o limiar esta rejeitando quase tudo. Aumente tau_u.
+12:08:19 | INFO |   val mIoU 0.6705 | {'fundo': 0.904, 'oleo': 0.437}
+12:11:51 | INFO | epoch 3/30 | loss 0.3164 | sup 0.2864 | pl 0.0236 | cons 0.0129 | cons_peso 0.0064 | frac_conf 0.039 | ent 0.6719 | ema_gap 0.001599 | ema_res 40.5653%
+12:12:04 | INFO |   val mIoU 0.8187 | {'fundo': 0.942, 'oleo': 0.695}
+12:12:05 | INFO | novo melhor IoU oleo 0.6954 — checkpoint salvo
+12:15:38 | INFO | epoch 4/30 | loss 0.3527 | sup 0.3121 | pl 0.0345 | cons 0.0122 | cons_peso 0.0061 | frac_conf 0.291 | ent 0.3693 | ema_gap 0.001382 | ema_res 30.0289%
+12:15:51 | INFO |   val mIoU 0.8720 | {'fundo': 0.955, 'oleo': 0.789}
+12:15:52 | INFO | novo melhor IoU oleo 0.7894 — checkpoint salvo
+12:19:25 | INFO | epoch 5/30 | loss 0.3190 | sup 0.2812 | pl 0.0324 | cons 0.0108 | cons_peso 0.0054 | frac_conf 0.751 | ent 0.1994 | ema_gap 0.001252 | ema_res 22.2292%
+12:19:38 | INFO |   val mIoU 0.8056 | {'fundo': 0.939, 'oleo': 0.672}
+12:23:09 | INFO | epoch 6/30 | loss 0.3961 | sup 0.3381 | pl 0.0478 | cons 0.0205 | cons_peso 0.0102 | frac_conf 0.553 | ent 0.2801 | ema_gap 0.001125 | ema_res 16.4554%
+12:23:22 | INFO |   val mIoU 0.8023 | {'fundo': 0.922, 'oleo': 0.683}
+12:26:53 | INFO | epoch 7/30 | loss 0.3927 | sup 0.3179 | pl 0.0646 | cons 0.0203 | cons_peso 0.0102 | frac_conf 0.282 | ent 0.4099 | ema_gap 0.001041 | ema_res 12.1813%
+12:27:06 | INFO |   val mIoU 0.8632 | {'fundo': 0.952, 'oleo': 0.774}
+12:30:56 | INFO | epoch 8/30 | loss 0.3242 | sup 0.2545 | pl 0.0587 | cons 0.0220 | cons_peso 0.0110 | frac_conf 0.413 | ent 0.3574 | ema_gap 0.001265 | ema_res 9.0173%
+12:31:15 | INFO |   val mIoU 0.7601 | {'fundo': 0.916, 'oleo': 0.604}
+12:36:19 | INFO | epoch 9/30 | loss 0.4320 | sup 0.3436 | pl 0.0736 | cons 0.0294 | cons_peso 0.0147 | frac_conf 0.681 | ent 0.1977 | ema_gap 0.001075 | ema_res 6.6752%
+12:36:37 | INFO |   val mIoU 0.8017 | {'fundo': 0.937, 'oleo': 0.666}
+12:41:43 | INFO | epoch 10/30 | loss 0.3272 | sup 0.2466 | pl 0.0666 | cons 0.0279 | cons_peso 0.0140 | frac_conf 0.806 | ent 0.1123 | ema_gap 0.000947 | ema_res 4.9414%
+12:41:43 | WARNING |   frac_conf 0.806: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+12:42:03 | INFO |   val mIoU 0.8498 | {'fundo': 0.95, 'oleo': 0.749}
+12:47:00 | INFO | epoch 11/30 | loss 0.3824 | sup 0.2832 | pl 0.0849 | cons 0.0288 | cons_peso 0.0144 | frac_conf 0.802 | ent 0.1073 | ema_gap 0.001383 | ema_res 3.6579%
+12:47:00 | WARNING |   frac_conf 0.802: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+12:47:18 | INFO |   val mIoU 0.8351 | {'fundo': 0.945, 'oleo': 0.725}
+12:51:59 | INFO | epoch 12/30 | loss 0.3645 | sup 0.3132 | pl 0.0403 | cons 0.0220 | cons_peso 0.0110 | frac_conf 0.780 | ent 0.1202 | ema_gap 0.001153 | ema_res 2.7078%
+12:52:16 | INFO |   val mIoU 0.8344 | {'fundo': 0.939, 'oleo': 0.73}
+12:57:30 | INFO | epoch 13/30 | loss 0.3429 | sup 0.2753 | pl 0.0539 | cons 0.0274 | cons_peso 0.0137 | frac_conf 0.781 | ent 0.1238 | ema_gap 0.001031 | ema_res 2.0045%
+12:58:03 | INFO |   val mIoU 0.8070 | {'fundo': 0.928, 'oleo': 0.686}
+13:04:23 | INFO | epoch 14/30 | loss 0.3694 | sup 0.2874 | pl 0.0659 | cons 0.0321 | cons_peso 0.0160 | frac_conf 0.771 | ent 0.1242 | ema_gap 0.000922 | ema_res 1.4838%
+13:04:42 | INFO |   val mIoU 0.7750 | {'fundo': 0.903, 'oleo': 0.647}
+13:10:51 | INFO | epoch 15/30 | loss 0.4047 | sup 0.3503 | pl 0.0430 | cons 0.0229 | cons_peso 0.0114 | frac_conf 0.759 | ent 0.1494 | ema_gap 0.000811 | ema_res 1.0984%
+13:11:09 | INFO |   val mIoU 0.8252 | {'fundo': 0.944, 'oleo': 0.706}
+13:16:53 | INFO | epoch 16/30 | loss 0.3049 | sup 0.2379 | pl 0.0530 | cons 0.0279 | cons_peso 0.0140 | frac_conf 0.648 | ent 0.2087 | ema_gap 0.000728 | ema_res 0.8131%
+13:17:12 | INFO |   val mIoU 0.8511 | {'fundo': 0.95, 'oleo': 0.752}
+13:22:31 | INFO | epoch 17/30 | loss 0.2419 | sup 0.2064 | pl 0.0273 | cons 0.0163 | cons_peso 0.0081 | frac_conf 0.797 | ent 0.1009 | ema_gap 0.000641 | ema_res 0.6019%
+13:22:47 | INFO |   val mIoU 0.8401 | {'fundo': 0.948, 'oleo': 0.733}
+13:27:51 | INFO | epoch 18/30 | loss 0.2908 | sup 0.2618 | pl 0.0220 | cons 0.0140 | cons_peso 0.0070 | frac_conf 0.794 | ent 0.1020 | ema_gap 0.000689 | ema_res 0.4456%
+13:28:07 | INFO |   val mIoU 0.6761 | {'fundo': 0.904, 'oleo': 0.448}
+14:28:25 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+14:28:25 | INFO | semente init 2026 | split_seed 42
+14:28:25 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+14:28:25 | INFO | amostragem | bal | p_positiva 0.50 | min_frac 0.02
+14:28:27 | INFO | amostragem | recorte central vazio em 72/120 imagens (60.0%)
+14:28:29 | INFO | SSL ativo com 1050 patches nao rotulados (525 batches)
+14:28:30 | INFO | MC dropout | diferenca entre duas estimativas: 0.027422
+14:28:30 | INFO | SSL cfg | lam 1.00 | beta 0.50 | tau_u 0.25 | ema 0.9950
+14:28:30 | INFO | SSL cfg | 60 passos/epoca | warmup 100 passos (epoca 1.7) | total 1800
+14:28:30 | INFO | SSL cfg | janela da media movel: 200 passos (3.3 epocas)
+14:28:30 | INFO | SSL cfg | peso residual da inicializacao no professor ao final: 0.0121%
+14:28:30 | INFO | SSL cfg | residual dentro do limite (abaixo de 5%)
+14:28:30 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+14:33:54 | INFO | epoch 1/30 | loss 0.4898 | sup 0.4784 | pl 0.0090 | cons 0.0354 | cons_peso 0.0024 | frac_conf 0.000 | ent 0.9220 | ema_gap 0.001612 | ema_res 74.0261%
+14:34:11 | INFO |   val mIoU 0.6092 | {'fundo': 0.887, 'oleo': 0.331}
+14:34:12 | INFO | novo melhor IoU oleo 0.3311 — checkpoint salvo
+14:37:54 | INFO | epoch 2/30 | loss 0.3414 | sup 0.3373 | pl 0.0000 | cons 0.0095 | cons_peso 0.0041 | frac_conf 0.000 | ent 0.9275 | ema_gap 0.001588 | ema_res 54.7986%
+14:37:54 | WARNING |   frac_conf 0.000: o limiar esta rejeitando quase tudo. Aumente tau_u.
+14:37:54 | WARNING |   cons_peso 0.0041: o termo de consistencia nao atua. Aumente beta.
+14:38:06 | INFO |   val mIoU 0.7241 | {'fundo': 0.917, 'oleo': 0.531}
+14:38:06 | INFO | novo melhor IoU oleo 0.5311 — checkpoint salvo
+14:41:50 | INFO | epoch 3/30 | loss 0.7432 | sup 0.3134 | pl 0.3590 | cons 0.1417 | cons_peso 0.0709 | frac_conf 0.004 | ent 0.8277 | ema_gap 0.001547 | ema_res 40.5653%
+14:41:50 | WARNING |   frac_conf 0.004: o limiar esta rejeitando quase tudo. Aumente tau_u.
+14:42:02 | INFO |   val mIoU 0.3103 | {'fundo': 0.393, 'oleo': 0.227}
+14:45:46 | INFO | epoch 4/30 | loss 0.4071 | sup 0.3438 | pl 0.0557 | cons 0.0152 | cons_peso 0.0076 | frac_conf 0.397 | ent 0.3318 | ema_gap 0.001627 | ema_res 30.0289%
+14:45:58 | INFO |   val mIoU 0.7527 | {'fundo': 0.894, 'oleo': 0.611}
+14:45:58 | INFO | novo melhor IoU oleo 0.6109 — checkpoint salvo
+14:49:41 | INFO | epoch 5/30 | loss 0.4931 | sup 0.2739 | pl 0.1944 | cons 0.0496 | cons_peso 0.0248 | frac_conf 0.194 | ent 0.5993 | ema_gap 0.001571 | ema_res 22.2292%
+14:49:54 | INFO |   val mIoU 0.5614 | {'fundo': 0.757, 'oleo': 0.366}
+14:53:35 | INFO | epoch 6/30 | loss 0.4262 | sup 0.3699 | pl 0.0471 | cons 0.0185 | cons_peso 0.0092 | frac_conf 0.607 | ent 0.2523 | ema_gap 0.001398 | ema_res 16.4554%
+14:53:48 | INFO |   val mIoU 0.7228 | {'fundo': 0.916, 'oleo': 0.529}
+14:57:31 | INFO | epoch 7/30 | loss 0.3612 | sup 0.3267 | pl 0.0292 | cons 0.0106 | cons_peso 0.0053 | frac_conf 0.589 | ent 0.2543 | ema_gap 0.001174 | ema_res 12.1813%
+14:57:44 | INFO |   val mIoU 0.8390 | {'fundo': 0.949, 'oleo': 0.729}
+14:57:44 | INFO | novo melhor IoU oleo 0.7287 — checkpoint salvo
+15:01:29 | INFO | epoch 8/30 | loss 0.3127 | sup 0.2663 | pl 0.0381 | cons 0.0165 | cons_peso 0.0083 | frac_conf 0.604 | ent 0.2426 | ema_gap 0.001064 | ema_res 9.0173%
+15:01:41 | INFO |   val mIoU 0.8525 | {'fundo': 0.949, 'oleo': 0.756}
+15:01:42 | INFO | novo melhor IoU oleo 0.7557 — checkpoint salvo
+15:05:21 | INFO | epoch 9/30 | loss 0.3771 | sup 0.3442 | pl 0.0272 | cons 0.0115 | cons_peso 0.0058 | frac_conf 0.784 | ent 0.1430 | ema_gap 0.000955 | ema_res 6.6752%
+15:05:34 | INFO |   val mIoU 0.6950 | {'fundo': 0.91, 'oleo': 0.48}
+15:09:03 | INFO | epoch 10/30 | loss 0.3620 | sup 0.2702 | pl 0.0727 | cons 0.0384 | cons_peso 0.0192 | frac_conf 0.401 | ent 0.3668 | ema_gap 0.001020 | ema_res 4.9414%
+15:09:16 | INFO |   val mIoU 0.8355 | {'fundo': 0.939, 'oleo': 0.732}
+15:12:45 | INFO | epoch 11/30 | loss 0.3141 | sup 0.2656 | pl 0.0395 | cons 0.0179 | cons_peso 0.0090 | frac_conf 0.673 | ent 0.2141 | ema_gap 0.000968 | ema_res 3.6579%
+15:12:57 | INFO |   val mIoU 0.8056 | {'fundo': 0.937, 'oleo': 0.674}
+15:16:28 | INFO | epoch 12/30 | loss 0.3687 | sup 0.3162 | pl 0.0415 | cons 0.0219 | cons_peso 0.0110 | frac_conf 0.393 | ent 0.3931 | ema_gap 0.000902 | ema_res 2.7078%
+15:16:40 | INFO |   val mIoU 0.8423 | {'fundo': 0.945, 'oleo': 0.74}
+15:20:10 | INFO | epoch 13/30 | loss 0.3380 | sup 0.2979 | pl 0.0322 | cons 0.0159 | cons_peso 0.0080 | frac_conf 0.810 | ent 0.0942 | ema_gap 0.000812 | ema_res 2.0045%
+15:20:10 | WARNING |   frac_conf 0.810: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+15:20:23 | INFO |   val mIoU 0.8371 | {'fundo': 0.947, 'oleo': 0.727}
+15:23:50 | INFO | epoch 14/30 | loss 0.3079 | sup 0.2534 | pl 0.0449 | cons 0.0192 | cons_peso 0.0096 | frac_conf 0.771 | ent 0.1330 | ema_gap 0.001650 | ema_res 1.4838%
+15:24:03 | INFO |   val mIoU 0.8118 | {'fundo': 0.925, 'oleo': 0.699}
+15:27:31 | INFO | epoch 15/30 | loss 0.3722 | sup 0.3299 | pl 0.0337 | cons 0.0171 | cons_peso 0.0086 | frac_conf 0.662 | ent 0.1925 | ema_gap 0.001429 | ema_res 1.0984%
+15:27:44 | INFO |   val mIoU 0.8507 | {'fundo': 0.952, 'oleo': 0.749}
+15:31:14 | INFO | epoch 16/30 | loss 0.2837 | sup 0.2285 | pl 0.0441 | cons 0.0223 | cons_peso 0.0111 | frac_conf 0.538 | ent 0.2800 | ema_gap 0.001209 | ema_res 0.8131%
+15:31:27 | INFO |   val mIoU 0.8589 | {'fundo': 0.953, 'oleo': 0.764}
+15:31:27 | INFO | novo melhor IoU oleo 0.7643 — checkpoint salvo
+15:35:11 | INFO | epoch 17/30 | loss 0.2715 | sup 0.2216 | pl 0.0385 | cons 0.0229 | cons_peso 0.0114 | frac_conf 0.740 | ent 0.1587 | ema_gap 0.001004 | ema_res 0.6019%
+15:35:23 | INFO |   val mIoU 0.8506 | {'fundo': 0.949, 'oleo': 0.752}
+15:38:52 | INFO | epoch 18/30 | loss 0.3222 | sup 0.2392 | pl 0.0681 | cons 0.0300 | cons_peso 0.0150 | frac_conf 0.785 | ent 0.1196 | ema_gap 0.000860 | ema_res 0.4456%
+15:39:05 | INFO |   val mIoU 0.8658 | {'fundo': 0.955, 'oleo': 0.777}
+15:39:05 | INFO | novo melhor IoU oleo 0.7768 — checkpoint salvo
+15:42:35 | INFO | epoch 19/30 | loss 0.3684 | sup 0.2855 | pl 0.0649 | cons 0.0360 | cons_peso 0.0180 | frac_conf 0.774 | ent 0.1243 | ema_gap 0.000758 | ema_res 0.3298%
+15:42:47 | INFO |   val mIoU 0.7857 | {'fundo': 0.932, 'oleo': 0.64}
+15:46:17 | INFO | epoch 20/30 | loss 0.2935 | sup 0.2553 | pl 0.0296 | cons 0.0172 | cons_peso 0.0086 | frac_conf 0.806 | ent 0.0950 | ema_gap 0.000677 | ema_res 0.2442%
+15:46:17 | WARNING |   frac_conf 0.806: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+15:46:30 | INFO |   val mIoU 0.8457 | {'fundo': 0.951, 'oleo': 0.741}
+15:49:59 | INFO | epoch 21/30 | loss 0.3413 | sup 0.2912 | pl 0.0368 | cons 0.0267 | cons_peso 0.0133 | frac_conf 0.745 | ent 0.1485 | ema_gap 0.000641 | ema_res 0.1808%
+15:50:12 | INFO |   val mIoU 0.7913 | {'fundo': 0.936, 'oleo': 0.647}
+15:53:40 | INFO | epoch 22/30 | loss 0.3533 | sup 0.3162 | pl 0.0281 | cons 0.0181 | cons_peso 0.0091 | frac_conf 0.736 | ent 0.1532 | ema_gap 0.000587 | ema_res 0.1338%
+15:53:52 | INFO |   val mIoU 0.8655 | {'fundo': 0.95, 'oleo': 0.781}
+15:53:53 | INFO | novo melhor IoU oleo 0.7806 — checkpoint salvo
+15:57:22 | INFO | epoch 23/30 | loss 0.3754 | sup 0.3467 | pl 0.0217 | cons 0.0139 | cons_peso 0.0069 | frac_conf 0.810 | ent 0.0792 | ema_gap 0.000569 | ema_res 0.0990%
+15:57:22 | WARNING |   frac_conf 0.810: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+15:57:35 | INFO |   val mIoU 0.8490 | {'fundo': 0.95, 'oleo': 0.748}
+16:01:04 | INFO | epoch 24/30 | loss 0.3124 | sup 0.2679 | pl 0.0344 | cons 0.0203 | cons_peso 0.0101 | frac_conf 0.801 | ent 0.0974 | ema_gap 0.000523 | ema_res 0.0733%
+16:01:04 | WARNING |   frac_conf 0.801: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+16:01:16 | INFO |   val mIoU 0.8582 | {'fundo': 0.951, 'oleo': 0.766}
+16:04:45 | INFO | epoch 25/30 | loss 0.2966 | sup 0.2571 | pl 0.0301 | cons 0.0188 | cons_peso 0.0094 | frac_conf 0.785 | ent 0.1152 | ema_gap 0.000503 | ema_res 0.0543%
+16:04:57 | INFO |   val mIoU 0.8359 | {'fundo': 0.942, 'oleo': 0.73}
+16:08:25 | INFO | epoch 26/30 | loss 0.2795 | sup 0.2397 | pl 0.0299 | cons 0.0197 | cons_peso 0.0099 | frac_conf 0.797 | ent 0.0986 | ema_gap 0.000465 | ema_res 0.0402%
+16:08:38 | INFO |   val mIoU 0.8159 | {'fundo': 0.942, 'oleo': 0.69}
+16:12:04 | INFO | epoch 27/30 | loss 0.3164 | sup 0.2792 | pl 0.0288 | cons 0.0168 | cons_peso 0.0084 | frac_conf 0.805 | ent 0.0898 | ema_gap 0.000483 | ema_res 0.0297%
+16:12:04 | WARNING |   frac_conf 0.805: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+16:12:17 | INFO |   val mIoU 0.8137 | {'fundo': 0.939, 'oleo': 0.688}
+16:15:43 | INFO | epoch 28/30 | loss 0.2967 | sup 0.2337 | pl 0.0504 | cons 0.0252 | cons_peso 0.0126 | frac_conf 0.793 | ent 0.0994 | ema_gap 0.000454 | ema_res 0.0220%
+16:15:55 | INFO |   val mIoU 0.8539 | {'fundo': 0.953, 'oleo': 0.755}
+16:19:22 | INFO | epoch 29/30 | loss 0.2511 | sup 0.2028 | pl 0.0378 | cons 0.0210 | cons_peso 0.0105 | frac_conf 0.814 | ent 0.0814 | ema_gap 0.000455 | ema_res 0.0163%
+16:19:22 | WARNING |   frac_conf 0.814: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+16:19:34 | INFO |   val mIoU 0.8004 | {'fundo': 0.939, 'oleo': 0.662}
+16:23:01 | INFO | epoch 30/30 | loss 0.2587 | sup 0.2262 | pl 0.0249 | cons 0.0152 | cons_peso 0.0076 | frac_conf 0.820 | ent 0.0743 | ema_gap 0.000531 | ema_res 0.0121%
+16:23:01 | WARNING |   frac_conf 0.820: o limiar de entropia esta aceitando quase tudo. Reduza tau_u.
+16:23:14 | INFO |   val mIoU 0.8509 | {'fundo': 0.953, 'oleo': 0.749}
+16:23:14 | INFO | Concluído. Melhor IoU oleo: 0.7806 | run: runs\A3Uv3_s2026

@@ -1,0 +1,67 @@
+02:02:07 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+04:43:51 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+04:45:12 | INFO | epoch 1/30 | loss 0.3617
+04:45:26 | INFO |   val mIoU 0.4747 | {'fundo': 0.758, 'oleo': 0.191}
+04:45:27 | INFO |   novo melhor mIoU 0.1913 — checkpoint salvo
+04:46:47 | INFO | epoch 2/30 | loss 0.2553
+04:47:01 | INFO |   val mIoU 0.4618 | {'fundo': 0.845, 'oleo': 0.079}
+04:48:20 | INFO | epoch 3/30 | loss 0.2488
+04:48:35 | INFO |   val mIoU 0.5074 | {'fundo': 0.849, 'oleo': 0.166}
+04:49:54 | INFO | epoch 4/30 | loss 0.2353
+04:50:09 | INFO |   val mIoU 0.5704 | {'fundo': 0.867, 'oleo': 0.274}
+04:50:09 | INFO |   novo melhor mIoU 0.2740 — checkpoint salvo
+04:51:30 | INFO | epoch 5/30 | loss 0.2307
+04:51:44 | INFO |   val mIoU 0.4750 | {'fundo': 0.845, 'oleo': 0.105}
+04:53:03 | INFO | epoch 6/30 | loss 0.2286
+04:53:17 | INFO |   val mIoU 0.5270 | {'fundo': 0.862, 'oleo': 0.192}
+04:54:36 | INFO | epoch 7/30 | loss 0.2258
+04:54:50 | INFO |   val mIoU 0.5765 | {'fundo': 0.872, 'oleo': 0.281}
+04:54:50 | INFO |   novo melhor mIoU 0.2815 — checkpoint salvo
+04:56:10 | INFO | epoch 8/30 | loss 0.2228
+04:56:24 | INFO |   val mIoU 0.5611 | {'fundo': 0.869, 'oleo': 0.253}
+04:57:44 | INFO | epoch 9/30 | loss 0.2253
+04:57:58 | INFO |   val mIoU 0.5202 | {'fundo': 0.832, 'oleo': 0.209}
+04:59:17 | INFO | epoch 10/30 | loss 0.2198
+04:59:31 | INFO |   val mIoU 0.5599 | {'fundo': 0.867, 'oleo': 0.253}
+05:00:53 | INFO | epoch 11/30 | loss 0.2275
+05:01:07 | INFO |   val mIoU 0.4916 | {'fundo': 0.855, 'oleo': 0.128}
+05:02:26 | INFO | epoch 12/30 | loss 0.2252
+05:02:40 | INFO |   val mIoU 0.5900 | {'fundo': 0.873, 'oleo': 0.307}
+05:02:41 | INFO |   novo melhor mIoU 0.3072 — checkpoint salvo
+05:04:00 | INFO | epoch 13/30 | loss 0.2258
+05:04:14 | INFO |   val mIoU 0.5686 | {'fundo': 0.866, 'oleo': 0.272}
+05:05:33 | INFO | epoch 14/30 | loss 0.2220
+05:05:48 | INFO |   val mIoU 0.5687 | {'fundo': 0.865, 'oleo': 0.273}
+05:07:07 | INFO | epoch 15/30 | loss 0.2177
+05:07:21 | INFO |   val mIoU 0.5463 | {'fundo': 0.849, 'oleo': 0.244}
+05:08:40 | INFO | epoch 16/30 | loss 0.2233
+05:08:54 | INFO |   val mIoU 0.5063 | {'fundo': 0.842, 'oleo': 0.171}
+05:10:13 | INFO | epoch 17/30 | loss 0.2185
+05:10:27 | INFO |   val mIoU 0.4712 | {'fundo': 0.845, 'oleo': 0.098}
+05:11:47 | INFO | epoch 18/30 | loss 0.2146
+05:12:02 | INFO |   val mIoU 0.5189 | {'fundo': 0.862, 'oleo': 0.176}
+05:13:20 | INFO | epoch 19/30 | loss 0.2181
+05:13:34 | INFO |   val mIoU 0.5472 | {'fundo': 0.854, 'oleo': 0.241}
+05:14:54 | INFO | epoch 20/30 | loss 0.2177
+05:15:08 | INFO |   val mIoU 0.4893 | {'fundo': 0.839, 'oleo': 0.139}
+05:16:27 | INFO | epoch 21/30 | loss 0.2144
+05:16:41 | INFO |   val mIoU 0.4986 | {'fundo': 0.852, 'oleo': 0.145}
+05:18:00 | INFO | epoch 22/30 | loss 0.2122
+05:18:14 | INFO |   val mIoU 0.4612 | {'fundo': 0.848, 'oleo': 0.075}
+05:19:34 | INFO | epoch 23/30 | loss 0.2201
+05:19:48 | INFO |   val mIoU 0.5349 | {'fundo': 0.865, 'oleo': 0.205}
+05:21:08 | INFO | epoch 24/30 | loss 0.2171
+05:21:22 | INFO |   val mIoU 0.5817 | {'fundo': 0.875, 'oleo': 0.288}
+05:22:41 | INFO | epoch 25/30 | loss 0.2177
+05:22:55 | INFO |   val mIoU 0.5808 | {'fundo': 0.868, 'oleo': 0.293}
+05:24:18 | INFO | epoch 26/30 | loss 0.2166
+05:24:37 | INFO |   val mIoU 0.4765 | {'fundo': 0.807, 'oleo': 0.146}
+05:26:05 | INFO | epoch 27/30 | loss 0.2095
+05:26:19 | INFO |   val mIoU 0.5664 | {'fundo': 0.874, 'oleo': 0.259}
+05:27:37 | INFO | epoch 28/30 | loss 0.2142
+05:27:52 | INFO |   val mIoU 0.4622 | {'fundo': 0.84, 'oleo': 0.084}
+05:29:11 | INFO | epoch 29/30 | loss 0.2162
+05:29:26 | INFO |   val mIoU 0.5607 | {'fundo': 0.872, 'oleo': 0.249}
+05:30:45 | INFO | epoch 30/30 | loss 0.2081
+05:31:00 | INFO |   val mIoU 0.5695 | {'fundo': 0.859, 'oleo': 0.28}
+05:31:00 | INFO | Concluído. Melhor mIoU: 0.3072 | run: runs\A2b_dlv3p_mit

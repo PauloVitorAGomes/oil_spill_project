@@ -1,0 +1,19 @@
+@"
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+*.pt
+*.pth
+
+data/ipicyt/
+data/br_unlabeled/
+data/masks/
+*.zip
+*.tar.gz
+
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+"@ | Set-Content .gitignore -Encoding UTF8

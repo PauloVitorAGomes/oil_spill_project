@@ -1,0 +1,12 @@
+20:25:52 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:24:27 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:24:27 | INFO | Pares encontrados: 150 (treino 120 / validação 30)
+00:31:54 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:31:54 | INFO | Pares encontrados: 150 (treino 120 / validação 30)
+00:31:55 | INFO | Amostra: imagem (2, 128, 128) | máscara (128, 128) | classes [0]
+00:32:16 | INFO | Distribuição de pixels (50 amostras): {'fundo': 688712, 'oleo': 130488}
+00:46:39 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:46:40 | INFO | Pares encontrados: 150 (treino 120 / validação 30)
+00:46:40 | INFO | Amostra: imagem (2, 128, 128) | máscara (128, 128) | classes [0]
+00:47:07 | INFO | Distribuição de pixels (50 amostras): {'fundo': 688712, 'oleo': 130488}
+00:47:07 | INFO | Patches não rotulados: 5

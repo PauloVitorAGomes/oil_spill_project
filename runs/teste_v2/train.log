@@ -1,0 +1,7 @@
+20:17:46 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+20:19:40 | INFO | epoch 1/2 | loss 0.3583
+20:19:52 | INFO |   val mIoU 0.6394 | {'fundo': 0.89, 'oleo': 0.389}
+20:19:52 | INFO |   novo melhor mIoU 0.3888 — checkpoint salvo
+20:21:05 | INFO | epoch 2/2 | loss 0.2042
+20:21:18 | INFO |   val mIoU 0.4961 | {'fundo': 0.748, 'oleo': 0.244}
+20:21:18 | INFO | Concluído. Melhor IoU oleo: 0.3888 | run: runs\teste_v2

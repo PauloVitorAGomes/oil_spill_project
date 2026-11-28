@@ -1,0 +1,82 @@
+# experiment_a3.toml
+# Ablação encoder × decoder com quantificação de incerteza (MC dropout)
+
+[experiment]
+id           = "a3"
+name         = "Ablaçao encoder-decoder com MC dropout"
+dataset      = "ipicyt_s1_part1"
+seed         = 42
+created      = "2026-11-25"
+hypothesis   = "Encoder importa mais que decoder em segmentacao de oleo SAR"
+
+[data]
+root         = "data/ipicyt"
+patch_size   = 128
+val_fraction = 0.2
+num_classes  = 2
+class_names  = ["fundo", "oleo"]
+ignore_index = 255
+mask_mode    = "index"
+bands        = [1, 2]
+db_min       = -45.0
+db_max       = 10.0
+
+[train]
+epochs                  = 30
+batch_size              = 8
+num_workers             = 4
+lr                      = 0.0003
+optimizer               = "adamw"
+weight_decay            = 0.0001
+scheduler               = "cosine"
+amp                     = true
+early_stopping_patience = 8
+
+[model]
+num_classes     = 2
+in_channels     = 2
+dropout         = 0.15
+encoder_weights = "imagenet"
+
+[uncertainty]
+method    = "mc_dropout"
+n_samples = 20
+metrics   = ["entropy", "mutual_information", "error_auroc", "sparsification"]
+
+[[variants]]
+tag     = "unet_r34"
+decoder = "unet"
+encoder = "resnet34"
+role    = "baseline_cnn"
+
+[[variants]]
+tag     = "unet_mitb2"
+decoder = "unet"
+encoder = "mit_b2"
+role    = "encoder_transformer"
+
+[[variants]]
+tag     = "dlv3p_r34"
+decoder = "deeplabv3plus"
+encoder = "resnet34"
+role    = "decoder_assp"
+
+[[variants]]
+tag     = "dlv3p_mitb2"
+decoder = "deeplabv3plus"
+encoder = "mit_b2"
+role    = "proposto"
+
+[eval]
+primary_metric = "miou"
+threshold      = 0.5
+metrics        = ["miou", "f1_oleo", "precision_oleo", "recall_oleo", "dice"]
+
+[control]
+# Nada disto pode variar entre variantes, ou a comparação perde validade
+fixed = ["seed", "epochs", "batch_size", "lr", "patch_size",
+         "val_fraction", "bands", "db_min", "db_max"]
+
+[output]
+runs_dir = "runs"
+prefix   = "a3"

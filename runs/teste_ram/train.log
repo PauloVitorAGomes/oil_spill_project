@@ -1,0 +1,5 @@
+02:06:29 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+02:07:56 | INFO | epoch 1/1 | loss 0.3876
+02:08:10 | INFO |   val mIoU 0.4658 | {'fundo': 0.851, 'oleo': 0.08}
+02:08:10 | INFO |   novo melhor mIoU 0.4658 — checkpoint salvo
+02:08:10 | INFO | Concluído. Melhor mIoU: 0.4658 | run: runs\teste_ram

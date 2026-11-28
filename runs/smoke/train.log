@@ -1,0 +1,12 @@
+00:47:20 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:54:26 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+00:57:07 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+01:02:36 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+01:05:42 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+01:07:17 | INFO | epoch 1/2 | loss 0.4033
+01:07:31 | INFO |   val mIoU 0.3676 | {'fundo': 0.554, 'oleo': 0.181}
+01:07:31 | INFO |   novo melhor mIoU 0.3676 — checkpoint salvo
+01:09:01 | INFO | epoch 2/2 | loss 0.2648
+01:09:15 | INFO |   val mIoU 0.3846 | {'fundo': 0.561, 'oleo': 0.208}
+01:09:15 | INFO |   novo melhor mIoU 0.3846 — checkpoint salvo
+01:09:15 | INFO | Concluído. Melhor mIoU: 0.3846 | run: runs\smoke

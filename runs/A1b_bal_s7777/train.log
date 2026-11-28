@@ -1,0 +1,71 @@
+03:01:31 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+03:01:31 | INFO | semente init 7777 | split_seed 42
+03:01:31 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+03:01:31 | INFO | amostragem | bal | p_positiva 0.50 | min_frac 0.02
+03:01:33 | INFO | amostragem | recorte central vazio em 72/120 imagens (60.0%)
+03:01:33 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+03:02:42 | INFO | epoch 1/30 | loss 0.5061
+03:02:54 | INFO |   val mIoU 0.6907 | {'fundo': 0.892, 'oleo': 0.49}
+03:02:54 | INFO | novo melhor IoU oleo 0.4898 — checkpoint salvo
+03:04:02 | INFO | epoch 2/30 | loss 0.3280
+03:04:15 | INFO |   val mIoU 0.5824 | {'fundo': 0.798, 'oleo': 0.367}
+03:05:24 | INFO | epoch 3/30 | loss 0.2918
+03:05:37 | INFO |   val mIoU 0.5624 | {'fundo': 0.852, 'oleo': 0.273}
+03:06:45 | INFO | epoch 4/30 | loss 0.3759
+03:06:58 | INFO |   val mIoU 0.6770 | {'fundo': 0.884, 'oleo': 0.47}
+03:08:07 | INFO | epoch 5/30 | loss 0.3179
+03:08:20 | INFO |   val mIoU 0.4223 | {'fundo': 0.84, 'oleo': 0.004}
+03:09:30 | INFO | epoch 6/30 | loss 0.2629
+03:09:42 | INFO |   val mIoU 0.6400 | {'fundo': 0.846, 'oleo': 0.434}
+03:10:51 | INFO | epoch 7/30 | loss 0.2958
+03:11:04 | INFO |   val mIoU 0.6995 | {'fundo': 0.894, 'oleo': 0.505}
+03:11:04 | INFO | novo melhor IoU oleo 0.5045 — checkpoint salvo
+03:12:13 | INFO | epoch 8/30 | loss 0.2480
+03:12:26 | INFO |   val mIoU 0.7332 | {'fundo': 0.918, 'oleo': 0.548}
+03:12:26 | INFO | novo melhor IoU oleo 0.5482 — checkpoint salvo
+03:13:35 | INFO | epoch 9/30 | loss 0.3271
+03:13:48 | INFO |   val mIoU 0.8016 | {'fundo': 0.931, 'oleo': 0.672}
+03:13:48 | INFO | novo melhor IoU oleo 0.6720 — checkpoint salvo
+03:14:58 | INFO | epoch 10/30 | loss 0.2870
+03:15:11 | INFO |   val mIoU 0.6846 | {'fundo': 0.879, 'oleo': 0.491}
+03:16:21 | INFO | epoch 11/30 | loss 0.2881
+03:16:34 | INFO |   val mIoU 0.7225 | {'fundo': 0.9, 'oleo': 0.545}
+03:17:44 | INFO | epoch 12/30 | loss 0.2303
+03:17:57 | INFO |   val mIoU 0.6706 | {'fundo': 0.87, 'oleo': 0.471}
+03:19:06 | INFO | epoch 13/30 | loss 0.2556
+03:19:19 | INFO |   val mIoU 0.6853 | {'fundo': 0.877, 'oleo': 0.494}
+03:20:29 | INFO | epoch 14/30 | loss 0.2504
+03:20:42 | INFO |   val mIoU 0.7060 | {'fundo': 0.892, 'oleo': 0.52}
+03:21:51 | INFO | epoch 15/30 | loss 0.2371
+03:22:04 | INFO |   val mIoU 0.7206 | {'fundo': 0.899, 'oleo': 0.542}
+03:23:14 | INFO | epoch 16/30 | loss 0.2676
+03:23:27 | INFO |   val mIoU 0.7098 | {'fundo': 0.899, 'oleo': 0.521}
+03:24:36 | INFO | epoch 17/30 | loss 0.2751
+03:24:49 | INFO |   val mIoU 0.5563 | {'fundo': 0.78, 'oleo': 0.333}
+03:25:59 | INFO | epoch 18/30 | loss 0.2381
+03:26:12 | INFO |   val mIoU 0.5848 | {'fundo': 0.803, 'oleo': 0.367}
+03:27:21 | INFO | epoch 19/30 | loss 0.2597
+03:27:34 | INFO |   val mIoU 0.6643 | {'fundo': 0.882, 'oleo': 0.447}
+03:28:44 | INFO | epoch 20/30 | loss 0.2463
+03:28:56 | INFO |   val mIoU 0.6441 | {'fundo': 0.871, 'oleo': 0.418}
+03:30:07 | INFO | epoch 21/30 | loss 0.2255
+03:30:20 | INFO |   val mIoU 0.6726 | {'fundo': 0.885, 'oleo': 0.46}
+03:31:31 | INFO | epoch 22/30 | loss 0.1906
+03:31:43 | INFO |   val mIoU 0.6786 | {'fundo': 0.896, 'oleo': 0.461}
+03:32:53 | INFO | epoch 23/30 | loss 0.2183
+03:33:06 | INFO |   val mIoU 0.6720 | {'fundo': 0.887, 'oleo': 0.458}
+03:34:15 | INFO | epoch 24/30 | loss 0.2841
+03:34:28 | INFO |   val mIoU 0.6170 | {'fundo': 0.827, 'oleo': 0.407}
+03:35:38 | INFO | epoch 25/30 | loss 0.2625
+03:35:51 | INFO |   val mIoU 0.6559 | {'fundo': 0.873, 'oleo': 0.439}
+03:37:01 | INFO | epoch 26/30 | loss 0.2301
+03:37:13 | INFO |   val mIoU 0.6517 | {'fundo': 0.876, 'oleo': 0.427}
+03:38:23 | INFO | epoch 27/30 | loss 0.2645
+03:38:36 | INFO |   val mIoU 0.6795 | {'fundo': 0.896, 'oleo': 0.463}
+03:39:45 | INFO | epoch 28/30 | loss 0.2250
+03:39:57 | INFO |   val mIoU 0.6550 | {'fundo': 0.882, 'oleo': 0.428}
+03:41:34 | INFO | epoch 29/30 | loss 0.2851
+03:41:55 | INFO |   val mIoU 0.6501 | {'fundo': 0.867, 'oleo': 0.433}
+03:43:18 | INFO | epoch 30/30 | loss 0.2358
+03:43:30 | INFO |   val mIoU 0.6678 | {'fundo': 0.89, 'oleo': 0.446}
+03:43:31 | INFO | Concluído. Melhor IoU oleo: 0.6720 | run: runs\A1b_bal_s7777

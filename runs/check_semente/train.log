@@ -1,0 +1,8 @@
+09:26:46 | INFO | Dispositivo: cpu | AMP: False | encoder: resnet34
+09:26:46 | INFO | semente init 42 | split_seed 42
+09:26:46 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+09:26:46 | INFO | Pares encontrados: 150 (treino 120 / validação 30)
+09:26:46 | INFO | fingerprint val: 814b38785946
+09:26:47 | INFO | Amostra: imagem (2, 128, 128) | máscara (128, 128) | classes [0]
+09:27:20 | INFO | Distribuição de pixels (50 amostras): {'fundo': 688712, 'oleo': 130488}
+09:27:22 | INFO | Patches não rotulados: 1050

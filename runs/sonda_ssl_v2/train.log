@@ -1,0 +1,19 @@
+20:40:51 | INFO | Dispositivo: cpu | AMP: False | encoder: mit_b2
+20:40:51 | INFO | semente init 42 | split_seed 42
+20:40:51 | INFO | particao | treino 120 | val 30 | fingerprint 814b38785946
+20:40:53 | INFO | SSL ativo com 1050 patches nao rotulados (525 batches)
+20:40:55 | INFO | MC dropout | diferenca entre duas estimativas: 0.016895
+20:40:55 | INFO | SSL cfg | lam 1.00 | beta 1.00 | tau_u 0.25 | ema 0.9990
+20:40:55 | INFO | SSL cfg | 60 passos/epoca | warmup 100 passos (epoca 1.7) | total 180
+20:40:55 | INFO | SSL cfg | janela da media movel: 1000 passos (16.7 epocas)
+20:40:55 | INFO | lr_horizon=steps: LR praticamente constante, igual aos runs anteriores. Mantido por comparabilidade.
+20:46:00 | INFO | epoch 1/3 | loss 0.3319 | sup 0.3218 | pl 0.0086 | cons 0.0076 | cons_peso 0.0015 | frac_conf 0.024 | ent 0.7237
+20:46:13 | INFO |   val mIoU 0.5018 | {'fundo': 0.861, 'oleo': 0.143}
+20:46:13 | INFO | novo melhor IoU oleo 0.1427 — checkpoint salvo
+20:50:24 | INFO | epoch 2/3 | loss 0.2289 | sup 0.1892 | pl 0.0307 | cons 0.0107 | cons_peso 0.0090 | frac_conf 0.256 | ent 0.3790
+20:50:37 | INFO |   val mIoU 0.5641 | {'fundo': 0.875, 'oleo': 0.253}
+20:50:38 | INFO | novo melhor IoU oleo 0.2527 — checkpoint salvo
+20:54:51 | INFO | epoch 3/3 | loss 0.1960 | sup 0.1600 | pl 0.0258 | cons 0.0102 | cons_peso 0.0102 | frac_conf 0.441 | ent 0.2875
+20:55:04 | INFO |   val mIoU 0.6146 | {'fundo': 0.864, 'oleo': 0.365}
+20:55:04 | INFO | novo melhor IoU oleo 0.3649 — checkpoint salvo
+20:55:05 | INFO | Concluído. Melhor IoU oleo: 0.3649 | run: runs\sonda_ssl_v2
