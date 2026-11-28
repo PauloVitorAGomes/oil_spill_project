@@ -438,7 +438,34 @@ def main():
     # Comparação pareada com bootstrap (10.000 reamostragens, semente 42)
     grupos_neurais = ["A1b_bal", "A2b_bal", "A3Uv3_mim"]
     dados_neurais = {g: carregar_grupo_per_image(g) for g in grupos_neurais}
-    baselines_comp = ["otsu_raw", "otsu_clean", best_calibrated_name]
+    baselines_comp = ["otsu_raw", "otsu_clean", "global_raw", best_calibrated_name]
+
+    # Destaque específico da cena 00019.tif e 00800.tif
+    cenas_destaque = {}
+    print("\n--- IoU específico em cenas-chave (00019.tif esparsa vs. 00800.tif densa) ---")
+    for nome_c in ["00019.tif", "00800.tif"]:
+        if nome_c in scene_names:
+            c_idx = scene_names.index(nome_c)
+            info_c = {
+                "cena_idx": c_idx,
+                "oleo_pct": round(float(oil_pcts[c_idx]), 4),
+            }
+            for v in variants:
+                info_c[v] = round(float(val_ious[v][c_idx]), 6)
+            for g in grupos_neurais:
+                dg = dados_neurais[g]
+                info_c[f"{g}_mean3seeds"] = round(float(dg["scene_means_full"][c_idx]), 6)
+                for r_name, r_vec in zip(dg["runs"], dg["mat_full"]):
+                    if "s42" in r_name or r_name == "A1b_bal":
+                        info_c[f"{g}_s42"] = round(float(r_vec[c_idx]), 6)
+            cenas_destaque[nome_c] = info_c
+            print(
+                f"  {nome_c} ({info_c['oleo_pct']:.2f}% óleo): "
+                f"otsu_raw={info_c['otsu_raw']:.4f} | otsu_clean={info_c['otsu_clean']:.4f} | "
+                f"global_raw={info_c['global_raw']:.4f} | global_clean={info_c['global_clean']:.4f} | "
+                f"A2b_bal(s42)={info_c.get('A2b_bal_s42', float('nan')):.4f} (3s={info_c['A2b_bal_mean3seeds']:.4f}) | "
+                f"A3Uv3_mim(s42)={info_c.get('A3Uv3_mim_s42', float('nan')):.4f} (3s={info_c['A3Uv3_mim_mean3seeds']:.4f})"
+            )
 
     comparacoes = []
     print("\n--- Comparações Pareadas (Bootstrap 10.000, semente 42) ---")
@@ -498,6 +525,7 @@ def main():
             "best_calibrated_train": best_calibrated_name,
         },
         "resumo_validacao": resumo_val,
+        "cenas_destaque": cenas_destaque,
         "comparacoes_pareadas": comparacoes,
         "figura_otsu": fig_info_800,
     }

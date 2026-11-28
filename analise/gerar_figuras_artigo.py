@@ -22,6 +22,8 @@ import torch
 
 from avaliar_extensao_a2b import ler_cena_extensao, prob_cena_batched
 from avaliar_pareado import carregar, ler_ref
+from baselines.threshold_baseline import ler_vv_db, remove_small_objects
+import cv2
 from data import discover_pairs, split_by_image
 from data.augmentations import sar_to_unit
 from utils.common import get_device, load_config
@@ -178,7 +180,7 @@ def gerar_fig2(cfg, val_pairs):
 
 
 def gerar_fig5(cfg, val_pairs):
-    """Figura 5 (3x4): Comparação qualitativa em cena completa (seed 42) entre Referência, SegFormer-B2 (sup.), SegFormer-B2 + GLCM e Mean Teacher + SimMIM."""
+    """Figura 5 (3x5): Comparação qualitativa em cena completa (seed 42) entre Referência, Limiar global, SegFormer-B2 (sup.), SegFormer-B2 + GLCM e Mean Teacher + SimMIM."""
     dev = get_device()
     by_name = {Path(ip).name: (ip, mp) for ip, mp in val_pairs}
     cenas = [
@@ -186,7 +188,7 @@ def gerar_fig5(cfg, val_pairs):
         ("01184.tif", "01184.tif (esparsa, 2,6%)"),
         ("00019.tif", "00019.tif (esparsa, 2,1%)"),
     ]
-    col_headers = ["Referência", "SegFormer-B2 (sup.)", "SegFormer-B2 + GLCM", "Mean Teacher + SimMIM"]
+    col_headers = ["Referência", "Limiar global", "SegFormer-B2 (sup.)", "SegFormer-B2 + GLCM", "Mean Teacher + SimMIM"]
     modelos_cfg = [
         ("SegFormer-B2 (sup.)", "runs/A2b_bal_s42"),
         ("SegFormer-B2 + GLCM", "runs/A2b_bal_glcm_s42"),
@@ -195,15 +197,15 @@ def gerar_fig5(cfg, val_pairs):
     modelos = [(nome, *carregar(rdir, cfg, dev)[:2]) for nome, rdir in modelos_cfg]
 
     fig, axes = plt.subplots(
-        3, 4, figsize=(10.4, 7.6),
-        gridspec_kw={"wspace": 0.07, "hspace": 0.16},
+        3, 5, figsize=(12.4, 7.1),
+        gridspec_kw={"wspace": 0.06, "hspace": 0.16},
     )
 
     for col_idx, col_title in enumerate(col_headers):
         axes[0, col_idx].text(
             0.5, 1.15, col_title,
             transform=axes[0, col_idx].transAxes,
-            ha="center", va="bottom", fontsize=10, fontweight="bold",
+            ha="center", va="bottom", fontsize=9.5, fontweight="bold",
         )
 
     for row_idx, (fname, row_label) in enumerate(cenas):
@@ -217,7 +219,20 @@ def gerar_fig5(cfg, val_pairs):
         ax_ref.set_ylabel(row_label, fontsize=9, fontweight="bold")
         ax_ref.set_title("Máscara real", fontsize=9, pad=4)
 
-        for col_idx, (nome, model, cfg_run) in enumerate(modelos, start=1):
+        # Coluna 1: Limiar global + limpeza (t = -25,0 dB, sigma = 1,5, min_area = 512 px)
+        vv_db = ler_vv_db(ip)
+        vv_blur = cv2.GaussianBlur(vv_db, (0, 0), sigmaX=1.5, borderType=cv2.BORDER_REFLECT_101)
+        pred_gc = remove_small_objects(vv_blur < -25.0, 512)
+        inter_gc = int(np.logical_and(pred_gc, ref).sum())
+        uniao_gc = int(np.logical_or(pred_gc, ref).sum())
+        iou_gc = inter_gc / uniao_gc if uniao_gc else 0.0
+
+        ax_gc = axes[row_idx, 1]
+        ax_gc.imshow(vv[::4, ::4], cmap="gray", vmin=0.1, vmax=0.75)
+        ax_gc.imshow(pred_gc[::4, ::4].astype(np.float32), cmap="Reds", vmin=0, vmax=1, alpha=0.52)
+        ax_gc.set_title(f"IoU = {fmt_comma(iou_gc, 3)}", fontsize=9, pad=4)
+
+        for col_idx, (nome, model, cfg_run) in enumerate(modelos, start=2):
             img_hwc = ler_cena_extensao(ip, cfg_run)
             prob = prob_cena_batched(model, img_hwc, cfg_run, dev, patch=128, batch_size=32)
             pred = prob.argmax(0) == 1
